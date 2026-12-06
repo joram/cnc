@@ -17,6 +17,12 @@ metres — scale by 1000) plus typical KW12-3 specs; verify with calipers before
 - Raised to z = 134.8 so the lever meets the carriage where it is full width (88 mm; only ~56 mm at its waist).
 - Block shoulder width (x = ±28.6) is from a render, good to about ±0.2 mm.
 
+## Y axis
+The Y end blocks are the same shape as the X ones, so the X end-block clip (`kw12_x50_endblock_mount.scad`,
+`stl/x50_endblock_*`) mounts on them unchanged — use whichever of the four corners lands at the end you home to.
+One thing is unverified: the lever height (`sw_z = 134.8`) assumes the carriage that pushes it has the X carriage's
+profile (88 mm wide at the shaft levels, ~56 mm at its waist). If the Y carriage is narrower, change `sw_z` and re-export.
+
 ## Z-axis top limit
 - Collar sits directly under the top cap and the switch hangs beside it, roller down onto the slide's ball-nut plate.
 - Slide rises until its flange top is ~10 mm short of the cap at the hard stop (switch triggers ~7 mm earlier).
