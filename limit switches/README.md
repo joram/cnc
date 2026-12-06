@@ -40,11 +40,18 @@ The parts do not intersect any machine hardware (checked by testing machine vert
   is full width (88 mm; only ~56 mm at its waist). You supply long screws (~M5 / #10).
 - Block shoulder width (x = ±28.6) is from a render, good to about ±0.2 mm.
 
-## Y axis — not done
-The two Y rails have a motor on the front end block of each, so a switch has to go on the far (idle) end blocks.
-Those blocks are **not** the X block's shape: 101.6 wide × 58.4 deep like it, but 143.5 mm tall with ~31 mm bores
-(35 mm shafts), and the carriage they work against is a 52 × 52 mm housing, not the 88 mm X carriage. I have not
-measured them yet, so the X clip must not be used on Y. (An earlier version of this README said it could — that was wrong.)
+## Y axis — not done (measured, design pending)
+Measured from `reference/onefinity_y_rail_assembly.stl` (rail frame, mm; the idle end is at high y):
+- **Idle end block:** y 994.33 to 1052.75 (58.4 deep), 101.6 wide, **143.5 tall** (z −143.5 to 0), bores about 31.7 mm
+  (the X block is 184 tall with 44.45 mm bores). The carriage-facing face is y = 994.33. Its ball-screw bearing
+  (31.8 mm dia) sticks out a further 12.7 mm toward the carriage.
+- The block has the same waist recess (±21.1 at the waist, ±28.3 at the shoulders) and the same **47.14 mm** spacing
+  between its side screw notches as the X block, but the notches are 6.15 mm, open to the sides, at x = ±24.65,
+  z = −42.86 and −90.0. The X clip's plate and screw layout does not carry over unchanged.
+- **Carriage:** the bearing housings are only **52 × 52 mm** (x ±26), at z −46.1 to 5.9 and z −138.8 to −86.8, with
+  their near end at y = 504.2. The X clip puts its lever at x ≈ ±39, which is **outside** the housings, so it would
+  miss the carriage. A Y mount needs the lever inside |x| < 26, or a flag on the carriage reaching out to it.
+So the X clip must not be used on Y.
 
 ## Z top + bottom limits (switches ride on the slide)
 The slide covers the whole bottom cap and rides on the rods, so nothing fixed can sit under it or on a rod.
