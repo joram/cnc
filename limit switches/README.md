@@ -9,16 +9,18 @@ plus typical KW12-3 specs; verify with calipers before printing.
 |---|---|
 | **X** | Designed (end-block clip) — goes on the **idle** X end block only |
 | **Z top + bottom** | Designed (slide clamp with two switches + two edge-clamp strikers) |
-| **Y1, Y2** | **Not designed yet.** The Y end blocks are a smaller, different shape (143.5 mm tall, ~31 mm bores) and the X clip does not fit them. See below. |
+| **Y1, Y2** | Designed (`kw12_y_endblock_mount.scad`): inner clip on each rail's idle end block, one per side (either fits either rail). The X clip does **not** fit Y. |
 
 ## Print plate: `stl/print_plate_bambu_x1.stl`
-One Bambu Lab X1 plate (256 × 256 mm) with the five parts that exist: the X clip in both lateral variants (pick the
-side with more room), the Z slide clamp, and the two Z strikers (printed standing, tallest 75.5 mm).
+One Bambu Lab X1 plate (256 × 256 mm), 134 × 169 mm used: the X clip in both lateral variants (pick the side with
+more room), the Z slide clamp, the two Z strikers (printed standing, tallest 75.5 mm), and the two Y clips (printed on
+their outer wall face, plate standing up).
 Regenerate or trim with `python3 make_print_plate.py` (edit `PARTS`). PETG or ASA rather than PLA near a spindle.
 
 | File | What it is |
 |---|---|
 | `kw12_x50_endblock_mount.scad` | X end-block clip (`end_dir` / `side` pick the corner; use `end_dir = -1` on the idle block) |
+| `kw12_y_endblock_mount.scad` | Y idle-end clip (`side` = ±1) |
 | `kw12_z_slide_limits.scad` | Z top + bottom limits: slide clamp carrying two switches + two ramp strikers |
 | `make_print_plate.py` | builds the combined plate STL from `stl/` |
 | `render_on_machine.scad` + `renders/` | the parts placed on the full machine model (see below) |
@@ -40,18 +42,30 @@ The parts do not intersect any machine hardware (checked by testing machine vert
   is full width (88 mm; only ~56 mm at its waist). You supply long screws (~M5 / #10).
 - Block shoulder width (x = ±28.6) is from a render, good to about ±0.2 mm.
 
-## Y axis — not done (measured, design pending)
+## Y idle-end clip
 Measured from `reference/onefinity_y_rail_assembly.stl` (rail frame, mm; the idle end is at high y):
-- **Idle end block:** y 994.33 to 1052.75 (58.4 deep), 101.6 wide, **143.5 tall** (z −143.5 to 0), bores about 31.7 mm
-  (the X block is 184 tall with 44.45 mm bores). The carriage-facing face is y = 994.33. Its ball-screw bearing
-  (31.8 mm dia) sticks out a further 12.7 mm toward the carriage.
-- The block has the same waist recess (±21.1 at the waist, ±28.3 at the shoulders) and the same **47.14 mm** spacing
-  between its side screw notches as the X block, but the notches are 6.15 mm, open to the sides, at x = ±24.65,
-  z = −42.86 and −90.0. The X clip's plate and screw layout does not carry over unchanged.
-- **Carriage:** the bearing housings are only **52 × 52 mm** (x ±26), at z −46.1 to 5.9 and z −138.8 to −86.8, with
-  their near end at y = 504.2. The X clip puts its lever at x ≈ ±39, which is **outside** the housings, so it would
-  miss the carriage. A Y mount needs the lever inside |x| < 26, or a flag on the carriage reaching out to it.
-So the X clip must not be used on Y.
+- **Idle end block:** y 994.33 to 1052.75 (58.4 deep), 101.6 wide, **143.5 tall**, with 35 mm bores (centres z = −20.1
+  and −112.75) and a 31.8 mm ball-screw bearing that sticks out a further 12.7 mm toward the carriage. Both Y rails
+  are the same part, the second one shifted −1423.67 mm in x.
+- Same waist recess (x 21.03 at the floor, 28.26 at the shoulders) and same 47.14 mm spacing between the side screw
+  channels as X, but the channels are **6.15 mm, open to the side**, at x = ±24.65, z = −42.86 and −90.0 (M6 here).
+- **Carriage:** bearing housings only **52 × 52 mm** (x ±26, z −46.1 to 5.9 and −138.8 to −86.8, leading edge
+  y = 504.2) and a **ball-nut flange 54 mm wide** (x ±27, z −86.4 to −46.4) whose end is 9 mm behind the housings'.
+  The X clip puts its lever at x ≈ ±39, outside all of that, so it can't be used on Y.
+- **The design:** a plate on the carriage-facing end face, bolted into the two side channels with M6 screws, with a
+  window in the waist; an outer wall (x 28.6 to 33.6) hugs the shoulders and carries the switch on its **inner** face.
+  The switch body sits in the waist, thickness along x, lever pointing at the carriage, roller at x ≈ 23.5 (inside
+  both housings and the flange) and z ≈ −51. The **ball-nut flange** presses the lever (the housings are above and
+  below it in z, so they miss it).
+- **Travel:** the switch front is 16.2 mm in front of the end face. The flange hits it at full lever deflection, which
+  stops the carriage with the housings 7.2 mm from the face, about 2 mm before the plate. Without any clip the
+  machine's own limit (flange against the bearing boss) is about 3.7 mm from the face, so this costs roughly 3.5 mm of Y
+  travel at the idle end. The lever clicks at about 4 mm of deflection, so the home position is about 11 mm from the face.
+- **Checked:** each clip against the Y rail mesh (block, boss, shafts) and against the carriage moved to 12.7, 7.2 and
+  5.5 mm from the face: no intersections. That is geometry only; lever travel was not simulated.
+- **Needs checking on the machine:** that the nut flange really is the first thing to reach the lever; the plate and
+  wall are free of other fittings on the outboard side (`side = -1` is the mirror image, for the other side); and that
+  the M6 channels are open all the way through.
 
 ## Z top + bottom limits (switches ride on the slide)
 The slide covers the whole bottom cap and rides on the rods, so nothing fixed can sit under it or on a rod.

@@ -14,3 +14,8 @@ translate([-236.63, 294.95, -144.02]) {
     color("lime") import("stl/z_slide_striker_top.stl");
 }
 translate([-236.62, 294.95, -149.47]) color("deepskyblue") import("stl/z_slide_clamp.stl");
+
+// Y idle-end clips. Both Y rails are the same part, the second shifted -1423.67 mm in x; the idle end is at high y.
+// The clips are exported in block-local coordinates (block centre y = 1023.54).
+translate([0, 1023.54, 0]) color("orange") import("stl/y_idle_endblock_plusX.stl");
+translate([-1423.67, 1023.54, 0]) color("orange") import("stl/y_idle_endblock_plusX.stl");

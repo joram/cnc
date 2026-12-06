@@ -1,0 +1,98 @@
+// KW12-3 limit-switch mount for the Onefinity Journeyman Y-axis IDLE end block (the end without the motor).
+// Measured from reference/onefinity_y_rail_assembly.stl (mm, rail frame; mesh is metres -> cropped copy in mm).
+//
+// Why it differs from the X clip: the Y carriage's bearing housings are only 52 mm wide (x +-26), so the lever
+// has to sit INSIDE that, at x ~ +-23.5. The block's waist recess (x 21.03..28.26, z -90..-43) leaves room for the
+// switch body, and the carriage's ball-nut flange (x +-27, z -86.4..-46.4, 9 mm behind the housings' leading
+// edge) is what presses the lever.
+//
+//   * plate on the carriage-facing end face, bolted with M6 screws along the block's two side screw channels
+//     (x = +-24.65, z = -42.86 / -90.0); a window in the plate leaves room for the switch body
+//   * outer wall at x 28.6..33.6 (hugs the shoulders), carrying the switch on its INNER face
+//   * switch body sits in the waist, thickness along X, lever pointing at the carriage
+//
+// Frame: block centred at x = 0, y = 0 (rail y 1023.54); z as in the rail frame (waist centre z = -66.43).
+// The carriage is toward -Y. Use side = +-1 for the mirror image (either rail).
+//
+// !! KW12-3 dims are typical values; measure yours.
+
+side        = 1;      // +1 = clip on the +X side, -1 = -X side
+show_block  = true;   // translucent reference (preview only)
+show_switch = true;   // preview only
+
+/* [Measured] */
+block_yc    = 1023.54;  // rail-frame y of the block centre
+face        = 29.21;    // half depth (the carriage-facing face is y = -face in block-local coords)
+notch_x     = 24.65;    // side screw channel centre x (6.15 mm channel, open to the side)
+notch_z1    = -90.0;
+notch_z2    = -42.86;
+shoulder_x  = 28.26;    // outer side of the block beside the waist
+boss_r      = 15.9;     // ball-screw bearing boss radius (sticks 12.7 mm out of the face)
+mid_z       = -66.43;   // waist centre
+
+/* [Fasteners] */
+screw_d = 6.0;  head_d = 10.4;  head_h = 3.5;     // M6
+sw_screw_d = 2.5;  sw_nut_af = 5.0;  sw_nut_h = 2.0;
+tol = 0.25;
+
+/* [KW12-3 switch] */
+sw_l = 28.0;  sw_w = 15.8;  sw_t = 10.2;  sw_hole_sp = 20.3;
+lever_out = 7;  roller_r = 2.5;
+sw_front_d = 16.2;     // switch button face, mm in front of the end face (carriage hits it at 16.2, see README)
+
+/* [Clip] */
+plate_t = 5;  wall_t = 5;  gap = 0.35;
+plate_x0 = 16.8;       // inner plate edge: boss radius 15.9 + 0.9
+win_margin = 1.5;
+wall_back  = 12;       // how far the wall runs back along the block side
+$fn = 64;
+
+wall_in  = shoulder_x + gap;           // 28.61
+wall_out = wall_in + wall_t;
+sw_x1 = wall_in;  sw_x0 = sw_x1 - sw_t;          // switch body x range (inside the wall)
+sw_z0 = mid_z - sw_l/2;  sw_z1 = mid_z + sw_l/2;
+plate_z0 = notch_z1 - 8;  plate_z1 = notch_z2 + 8;
+
+module hexnut(af, h) { cylinder(d = (af + tol)/cos(30), h = h, $fn = 6); }
+
+// design frame: carriage toward +Y (mirrored at the end). d = distance in front of the end face.
+module clip() {
+    difference() {
+        union() {
+            // face plate
+            translate([plate_x0, face, plate_z0]) cube([wall_out - plate_x0, plate_t, plate_z1 - plate_z0]);
+            // outer wall: from behind the face along the block side to the switch front
+            translate([wall_in, face - wall_back, plate_z0])
+                cube([wall_t, wall_back + sw_front_d, plate_z1 - plate_z0]);
+        }
+        // window for the switch body
+        translate([plate_x0 - 1, face - 1, sw_z0 - win_margin])
+            cube([wall_in - plate_x0 + 1, plate_t + 2, sw_l + 2*win_margin]);
+        // M6 screws through the plate into the block's side channels
+        for (z = [notch_z1, notch_z2]) translate([notch_x, face - 0.1, z]) rotate([-90, 0, 0]) {
+            cylinder(d = screw_d + tol, h = plate_t + 0.2);
+            translate([0, 0, plate_t - head_h]) cylinder(d = head_d + tol, h = head_h + 0.2);
+        }
+        // switch screws along X through the wall; nut pockets open on the wall's outer face
+        for (s = [-1, 1]) translate([wall_in - 0.1, face + sw_front_d - sw_w/2, mid_z + s*sw_hole_sp/2])
+            rotate([0, 90, 0]) {
+                cylinder(d = sw_screw_d + tol, h = wall_t + 0.2);
+                translate([0, 0, wall_t - sw_nut_h - 0.5 + 0.1]) hexnut(sw_nut_af, sw_nut_h + 0.6);
+            }
+    }
+}
+
+module switch_ghost() {
+    color("red", 0.45) {
+        translate([sw_x0, face + sw_front_d - sw_w, sw_z0]) cube([sw_t, sw_w, sw_l]);
+        // lever lies along the button face, hinged at the bottom, roller at the top, angled out at rest
+        xm = (sw_x0 + sw_x1)/2;
+        translate([xm - 0.6, 0, 0]) rotate([90, 0, 90]) linear_extrude(1.2)
+            polygon([[face + sw_front_d, sw_z0 + 1.4], [face + sw_front_d, sw_z0 + 2.6],
+                     [face + sw_front_d + lever_out, sw_z1 + 1.6], [face + sw_front_d + lever_out, sw_z1 + 0.4]]);
+        translate([xm, face + sw_front_d + lever_out, sw_z1 + 1]) rotate([0, 90, 0]) cylinder(r = roller_r, h = 3, center = true);
+    }
+}
+
+mirror([side < 0 ? 1 : 0, 0, 0]) mirror([0, 1, 0]) { clip(); if (show_switch) %switch_ghost(); }
+if (show_block) %color("gray", 0.3) translate([0, -block_yc, 0]) import("reference/onefinity_y_idle_block.stl");
