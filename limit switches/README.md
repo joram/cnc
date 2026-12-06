@@ -5,7 +5,7 @@ test-fitted yet.** Dimensions come from the Onefinity reference meshes in `refer
 plus typical KW12-3 specs; verify with calipers before printing.
 
 ## Print everything: `stl/print_plate_bambu_x1.stl`
-One Bambu Lab X1 plate (256 × 256 mm; the parts use 168 × 167 mm, tallest 20 mm) with all seven parts in print
+One Bambu Lab X1 plate (256 × 256 mm; the parts use 131 × 133 mm, tallest 75.5 mm — the two strikers print standing) with all seven parts in print
 orientation: 4 end-block clips (X and Y, one per corner), the Z slide clamp, and the two Z strikers.
 Regenerate or trim with `python3 make_print_plate.py` (edit `PARTS`). PETG or ASA rather than PLA near a spindle.
 
@@ -32,14 +32,16 @@ Instead the switches ride **on the slide** and fixed ramp bars press them:
   no holes). Two M4 pressure screws (nut pockets on the outside of the front leg). It slides on from the left, so
   no rod or slide disassembly. Carries two switches (bottom: roller at the top end; top: roller at the bottom end),
   so each roller trails its hinge.
-- **Strikers** (`z_slide_striker_bottom/top`): ramp bars bolted with **M6** through the back plate's left slot
-  (x = 96.15, 6.84 mm wide, z 140–343) with two small keys that stop them rotating. Slide them along the slot to
-  set the trigger heights. The roller rides a 45° ramp onto a flat, so there is overtravel and nothing is crushed.
+- **Strikers** (`z_slide_striker_bottom/top`): ramp bars that **clamp the back plate's left edge strip** (the 6.3 mm of
+  plate between its left edge, x = 86.36, and the slot, x = 92.68) — nothing goes behind the plate. An outer jaw
+  carries two **M6** screws (nuts captured on the outside) that press the plate edge; a tab in the slot pushes back
+  on the slot's left wall, so the strip is squeezed. Loosen the screws to slide a striker to a new height. The roller
+  rides a 45° ramp onto a flat, so there is overtravel and nothing is crushed.
 - Defaults: bottom switch clicks at slide −2.5 mm (hard stop −5.3); top switch clicks at +135 mm (hard stop +142.1).
 - Rod collars from an earlier iteration were dropped: they cost ~10 mm of Z travel and had to be threaded over a rod.
-- **Needs checking:** the M6 nut sits **behind** the back plate, so you need rear access to the slot (or fit the
-  strikers before the Z axis goes on the X carriage). Slide Z heights are assumed to match the Z assembly STL
-  (the x/y offset of +14.69 / +6.52 is corrected).
+- **Needs checking:** the edge jaw needs ~10 mm free to the **left of the plate's left edge** (nothing there in the
+  mesh, but verify on the machine); holding relies on clamp friction, so snug the screws well. Slide Z heights are
+  assumed to match the Z assembly STL (the x/y offset of +14.69 / +6.52 is corrected).
 
 ## Checks run
 Each exported STL was intersected against the reference meshes (X block; Z assembly; slide at −5.3 … +142.1 mm).

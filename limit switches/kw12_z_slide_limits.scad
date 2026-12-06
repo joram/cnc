@@ -2,9 +2,11 @@
 //
 //   * clamp     C-clamp on the slide's left spindle-clamp block carrying TWO KW12-3 switches
 //               (bottom switch + top switch). Two M4 pressure screws hold it on the plain block.
-//   * striker_bottom / striker_top   fixed ramp bars bolted (M6) into the back plate's left slot.
-//               The switch rollers ride up a 45-degree ramp, are held pressed on the flat, so there
-//               is overtravel and nothing is crushed.  Slide the strikers along the slot to adjust.
+//   * striker_bottom / striker_top   fixed ramp bars that clamp the back plate's LEFT EDGE STRIP (the 6.3 mm
+//               of plate between its left edge and the slot) -- nothing goes behind the plate. An outer jaw
+//               carries two M6 screws that press the plate edge; a tab in the slot pushes back on the slot's
+//               left wall, squeezing the strip. Loosen the screws to slide a striker to a new height.
+//               The roller rides a 45-degree ramp onto a flat, so there is overtravel and nothing is crushed.
 //
 // Frame = Z_Assembly.stl frame (mm). The slide STL is offset by (+14.69, +6.52) from it; the preview
 // shifts it back. Slide Z heights are assumed to match the assembly (verify on the machine).
@@ -12,8 +14,8 @@
 // Lever logic: each roller trails behind its hinge (stable, lever in tension), the roller is pushed
 // toward the switch body (-> +Y face of the body points at the back plate).
 //
-// !! KW12-3 dims are typical values; measure yours. The M6 nut sits behind the back plate -- you need
-// !! access to the back of the plate's slot (or assemble before the Z axis goes on the X carriage).
+// !! KW12-3 dims are typical values; measure yours. The edge jaw needs ~10 mm of free space to the LEFT of
+// !! the back plate's left edge (x < 86.4); the mesh shows nothing there, but check on the machine.
 
 part = "all";            // "all" | "clamp" | "striker_bottom" | "striker_top"
 show_switch = true;      // preview only
@@ -53,9 +55,16 @@ leg_z0 = 145;  leg_z1 = blk_z1 - 1;
 /* [Strikers] */
 bar_w = 8;  bar_h = 24;  ramp = 7;
 base_y_len = 12;                // base block depth in front of the plate
-base_x0 = 87.3;  base_x1 = blk_x - 0.4;
-key_w = 6.2;  key_d = 3.0;  key_l = 5;
-m6 = 6.0;  m6_head_d = 11.5;  m6_head_h = 6.5;  m6_nut_af = 10; m6_nut_h = 5;
+base_x1 = blk_x - 0.4;
+plate_edge_x = 86.36;           // back plate's left edge (straight, measured)
+slot_x0 = 92.68;  slot_x1 = 99.52;   // slot walls (measured)
+jaw_t = 10;                     // edge jaw thickness (holds the M6 nuts)
+jaw_gap = 0.3;                  // jaw to plate-edge clearance before the screws are tightened
+tab_w = 6.0;                    // tab in the slot (slot is 6.84 wide)
+tab_len = 16;                   // tab length along z
+m6 = 6.0;  m6_nut_af = 10;  m6_nut_h = 5;
+jaw_x0 = plate_edge_x - jaw_gap - jaw_t;
+base_x0 = jaw_x0;
 bot_click_dz = -2.5;            // bottom switch clicks here (hard stop is -5.3)
 top_click_dz = 135;             // top switch clicks here (hard stop is +142.1)
 tol = 0.25;
@@ -115,20 +124,22 @@ module striker(up, z_ramp) {
     zh = zl + bar_h;
     pts = up ? [[bar_yf, z_ramp], [bar_yf + ramp, z_ramp - ramp], [y_back + 0.01, z_ramp - ramp], [y_back + 0.01, zh], [bar_yf, zh]]
              : [[bar_yf, zl], [y_back + 0.01, zl], [y_back + 0.01, z_ramp + ramp], [bar_yf + ramp, z_ramp + ramp], [bar_yf, z_ramp]];
-    // base block + bolt
-    bolt_z = up ? zl - 9 : zh + 9;
-    bz0 = up ? bolt_z - 8 : zl;   bz1 = up ? zh : bolt_z + 8;
+    // base block in front of the plate, edge jaw (outside the left edge) and slot tab
+    bz0 = zl;  bz1 = zh;  zc = (bz0 + bz1)/2;
+    jaw_y1 = plate_y + plate_t - 0.3;      // stay flush with the plate back, nothing behind it
     difference() {
         union() {
-            translate([base_x0, 0, 0]) rotate([90, 0, 90]) linear_extrude(bar_w) polygon(pts);
+            translate([87.3, 0, 0]) rotate([90, 0, 90]) linear_extrude(bar_w) polygon(pts);
             translate([base_x0, y_back, bz0]) cube([base_x1 - base_x0, base_y_len, bz1 - bz0]);
-            // anti-rotation keys that drop into the slot
-            for (dz = [-8, 8]) translate([slot_x - key_w/2, plate_y, bolt_z + dz - key_l/2]) cube([key_w, key_d, key_l]);
+            // edge jaw: runs back along the plate edge
+            translate([jaw_x0, plate_y - 0.01, bz0]) cube([jaw_t, jaw_y1 - plate_y + 0.01, bz1 - bz0]);
+            // tab in the slot (left face just clear of the slot's left wall until the screws pull it on)
+            translate([slot_x0 + 0.4, plate_y - 0.01, zc - tab_len/2]) cube([tab_w, jaw_y1 - plate_y + 0.01, tab_len]);
         }
-        // M6 bolt through block + head counterbore from the front face
-        translate([slot_x, y_back - 1, bolt_z]) rotate([-90, 0, 0]) {
-            cylinder(d = m6 + 0.4, h = base_y_len + key_d + 2);
-            cylinder(d = m6_head_d + tol, h = m6_head_h + 1);
+        // two M6 screws through the jaw along +X, tips press the plate edge; nuts captured on the outside face
+        for (dz = [-6, 6]) translate([jaw_x0 - 1, plate_y + plate_t/2, zc + dz]) rotate([0, 90, 0]) {
+            cylinder(d = m6 + 0.4, h = jaw_t + 2);
+            cylinder(d = (m6_nut_af + tol)/cos(30), h = m6_nut_h + 2, $fn = 6);
         }
     }
 }

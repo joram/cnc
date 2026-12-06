@@ -15,13 +15,14 @@ BED, GAP = 256.0, 8.0
 
 # name, rotation (x,y,z)->(x',y',z').  All proper rotations (no mirroring).
 X_FLAT = lambda p: (p[0], p[2], -p[1])      # end-block clips: face plate on the bed, wall/tongue point up
-Z_SIDE = lambda p: (-p[2], p[1], p[0])      # z clamp / strikers: min-x face on the bed
+Z_SIDE = lambda p: (-p[2], p[1], p[0])      # z clamp: min-x (switch-mounting) face on the bed
+Z_STAND = lambda p: (p[0], p[2], -p[1])     # strikers: stand on the jaw/tab ends (flush with the plate back)
 PARTS = [
     # row 1: X / Y end-block clips, one per corner (the same clip is used for Y)
     [("x50_endblock_plusY_plusX", X_FLAT), ("x50_endblock_plusY_minusX", X_FLAT),
      ("x50_endblock_minusY_plusX", X_FLAT), ("x50_endblock_minusY_minusX", X_FLAT)],
     # row 2: Z slide clamp + the two back-plate strikers
-    [("z_slide_clamp", Z_SIDE), ("z_slide_striker_bottom", Z_SIDE), ("z_slide_striker_top", Z_SIDE)],
+    [("z_slide_clamp", Z_SIDE), ("z_slide_striker_bottom", Z_STAND), ("z_slide_striker_top", Z_STAND)],
 ]
 
 def load_tris(path):
