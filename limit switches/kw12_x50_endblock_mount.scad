@@ -1,0 +1,135 @@
+// KW12-3 limit-switch mount for the Onefinity Journeyman X-50 shaft end block
+// (onefinity_mount50.stl, measured from the mesh; mesh is in metres -> scale 1000).
+//
+// Coordinates: block centred on x=0,y=0; bores run along Y; z up (z=0 is block bottom).
+// The mount is an L-clip:
+//   * face plate on the end face (y = +29.21), bolted with the block's long 5.08 mm holes
+//     (x=+-23.57, z=73.2 / 120.35) -- you supply the long screws
+//   * side wall running back along the block's side, hugging the shoulders above and
+//     below the waist recess (locks rotation about the screws)
+//   * a small tongue that rides in the waist recess for extra location
+//   * switch on the wall's outer face, long axis along Y, lever pointing out past the end face
+//
+// Defaults build the +Y end, +X side. Use end_dir / side to get the other 3 corners
+// (the block has an end at each Y and a hole pair on each X side).
+//
+// !! Switch dims are typical KW12-3; calipers beat my numbers.
+
+end_dir = 1;      // +1 = +Y end face, -1 = -Y end face
+side    = 1;      // +1 = +X side, -1 = -X side
+show_block  = true;   // translucent reference only (preview, not exported)
+show_switch = true;   // preview only
+
+/* [Measured from the block mesh (mm)] */
+face_y      = 29.21;    // end-face position (block is 58.42 deep)
+hole_x      = 23.57;    // long hole centre x
+hole_z1     = 73.2;     // lower hole
+hole_z2     = 120.35;   // upper hole
+hole_d      = 5.08;
+shoulder_x  = 28.6;     // outer side of the block above/below the recess (from render, +-0.2)
+recess_x    = 21.07;    // recess floor x
+recess_z1   = 84.4;     // vertical part of the recess
+recess_z2   = 109.2;
+mid_bore_r  = 15;       // ball-screw bore radius (centre x=0, z=96.77)
+mid_z       = 96.8;
+
+/* [Carriage (measured from X50_Carriage_Assembly.stl)] */
+// Carriage is 88 mm wide at the shaft levels but only ~56 mm wide in its waist
+// (straight for +-17 mm about mid_z, then ~19 mm chamfers). A lever ~38 mm off-centre
+// misses the waist, so the switch rides up at the full-width shoulder.
+sw_z        = 134.8;    // switch centre height (mid_z + 38). Use mid_z - 38 = 58.8 for the lower shoulder
+
+/* [Fasteners] */
+screw_d  = 5.0;        // long screw through plate into block holes (M5 / #10)
+head_d   = 9.6;        // counterbore for screw head
+head_h   = 3.5;
+sw_screw_d = 2.5;      // M2.5 into switch holes
+sw_nut_af  = 5.0;
+sw_nut_h   = 2.0;
+tol        = 0.25;
+
+/* [KW12-3 switch] */
+sw_l = 28.0;  sw_w = 15.8;  sw_h = 10.2;
+sw_hole_sp = 20.3;
+// Orientation: switch LENGTH runs along Z, WIDTH along Y (toward the carriage), THICKNESS along X
+// (mounting screws go through the thickness into the wall). The button / roller-lever side is the
+// long edge facing +Y, so the carriage pushing along -Y deflects the lever the way it is meant to
+// move. The solder-terminal edge faces back toward the block.
+lever_out   = 7;       // how far the roller sticks out past the body's button face at rest
+lever_up    = true;    // true = lever hinge at the bottom, roller at the TOP end (carriage is
+                       // full width up there; at the waist it is only ~56 mm wide)
+
+/* [Clip] */
+plate_t = 5;           // face plate thickness
+wall_t  = 5;           // side wall thickness
+plate_x0 = 16.5;       // inner edge of plate (clear of ball-screw bore at x=15)
+gap     = 0.35;        // gap between block and wall
+tongue_len = 14;       // how far the tongue rides back into the recess
+tongue_t   = 3.2;
+$fn = 64;
+
+wall_in  = shoulder_x + gap;           // wall inner face x
+wall_out = wall_in + wall_t;           // wall outer face x (switch seats here)
+sw_front_y = face_y + plate_t;          // switch button face flush with the plate front
+sw_cy      = sw_front_y - sw_w/2;
+wall_y0    = sw_front_y - sw_w - 4;     // wall starts a little behind the switch
+plate_z0 = hole_z1 - 8;
+plate_z1 = hole_z2 + 8;
+wall_z0  = min(hole_z1, sw_z - sw_l/2) - 3;
+wall_z1  = max(hole_z2, sw_z + sw_l/2) + 3;
+
+module hexnut(af, h) { cylinder(d = (af + tol)/cos(30), h = h, $fn = 6); }
+
+module clip() {
+    difference() {
+        union() {
+            // face plate (sits on the end face, +Y side)
+            translate([plate_x0, face_y, plate_z0])
+                cube([wall_out - plate_x0, plate_t, plate_z1 - plate_z0]);
+            // side wall along the block side + past the face
+            translate([wall_in, wall_y0, wall_z0])
+                cube([wall_t, face_y + plate_t - wall_y0, wall_z1 - wall_z0]);
+            // tongue in the waist recess
+            translate([recess_x + tol, face_y - tongue_len, recess_z1 + 0.5])
+                cube([tongue_t, tongue_len + 0.01, recess_z2 - recess_z1 - 1]);
+            // tie tongue to plate/wall
+            translate([recess_x + tol, face_y - 0.01, recess_z1 + 0.5])
+                cube([wall_out - recess_x - tol, 0.02 + plate_t, recess_z2 - recess_z1 - 1]);
+        }
+        // plate holes + counterbores for the long screws
+        for (z = [hole_z1, hole_z2]) translate([hole_x, face_y - 0.1, z]) rotate([-90, 0, 0]) {
+            cylinder(d = screw_d + tol, h = plate_t + 0.2);
+            translate([0, 0, plate_t - head_h]) cylinder(d = head_d + tol, h = head_h + 0.2);
+        }
+        // switch screw holes through wall + nut pockets open on the wall's inner face
+        for (s = [-1, 1]) translate([wall_in - 0.1, sw_cy, sw_z + s*sw_hole_sp/2]) rotate([0, 90, 0]) {
+            cylinder(d = sw_screw_d + tol, h = wall_t + 0.2);
+            hexnut(sw_nut_af, sw_nut_h + 0.5);
+        }
+    }
+}
+
+module switch_ghost() {
+    color("red", 0.45) {
+        // body: thickness X, width Y, length Z
+        translate([wall_out, sw_front_y - sw_w, sw_z - sw_l/2]) cube([sw_h, sw_w, sw_l]);
+        // roller lever lying along the button face, hinged at one end, angled out at rest
+        z_h = lever_up ? sw_z - sw_l/2 + 2 : sw_z + sw_l/2 - 2;     // hinge
+        z_t = lever_up ? sw_z + sw_l/2 + 1 : sw_z - sw_l/2 - 1;     // roller end
+        translate([wall_out + sw_h/2 - 0.6, 0, 0]) rotate([90, 0, 90])
+            linear_extrude(1.2) polygon([[sw_front_y, z_h - 0.6], [sw_front_y, z_h + 0.6],
+                                         [sw_front_y + lever_out, z_t + 0.6], [sw_front_y + lever_out, z_t - 0.6]]);
+        translate([wall_out + sw_h/2, sw_front_y + lever_out, z_t]) rotate([0, 90, 0])
+            cylinder(d = 5, h = 3, center = true);                    // roller
+    }
+}
+
+module block_ref() {
+    color("gray", 0.3) scale(1000) import("reference/onefinity_mount50.stl");
+}
+
+mirror([side < 0 ? 1 : 0, 0, 0]) mirror([0, end_dir < 0 ? 1 : 0, 0]) {
+    clip();
+    if (show_switch) %switch_ghost();
+    if (show_block)  %block_ref();
+}
