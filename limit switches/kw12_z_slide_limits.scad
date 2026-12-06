@@ -1,0 +1,155 @@
+// Z-axis top + bottom limit switches for the Onefinity Journeyman (80 mm spindle slide).
+//
+//   * clamp     C-clamp on the slide's left spindle-clamp block carrying TWO KW12-3 switches
+//               (bottom switch + top switch). Two M4 pressure screws hold it on the plain block.
+//   * striker_bottom / striker_top   fixed ramp bars bolted (M6) into the back plate's left slot.
+//               The switch rollers ride up a 45-degree ramp, are held pressed on the flat, so there
+//               is overtravel and nothing is crushed.  Slide the strikers along the slot to adjust.
+//
+// Frame = Z_Assembly.stl frame (mm). The slide STL is offset by (+14.69, +6.52) from it; the preview
+// shifts it back. Slide Z heights are assumed to match the assembly (verify on the machine).
+//
+// Lever logic: each roller trails behind its hinge (stable, lever in tension), the roller is pushed
+// toward the switch body (-> +Y face of the body points at the back plate).
+//
+// !! KW12-3 dims are typical values; measure yours. The M6 nut sits behind the back plate -- you need
+// !! access to the back of the plate's slot (or assemble before the Z axis goes on the X carriage).
+
+part = "all";            // "all" | "clamp" | "striker_bottom" | "striker_top"
+show_switch = true;      // preview only
+show_ref    = true;      // preview only: slide + assembly
+slide_dz    = 0;         // preview: raise the slide by this much (hard stops: -5.3 .. +142.1)
+
+/* [Slide block (measured)] */
+blk_x  = 101.6;                 // left flat face
+blk_y0 = -11.0;  blk_y1 = 16.9; // block width (27.9)
+blk_z0 = 137.9;  blk_z1 = 188.7;
+blk_yc = (blk_y0 + blk_y1)/2;
+
+/* [Back plate (measured)] */
+plate_y = 84.1;                 // front face of back plate
+plate_t = 6.4;
+slot_x  = 96.15;                // left slot centre
+slot_w  = 6.84;
+slot_z0 = 140.0;  slot_z1 = 343.1;   // slot ends
+
+/* [KW12-3] */
+sw_l = 28.0;  sw_w = 15.8;  sw_t = 10.2;
+sw_hole_sp = 20.3;
+sw_screw_d = 2.5;  sw_nut_af = 5.0;  sw_nut_h = 2.0;
+lever_out = 7;                  // roller protrusion past the body's lever face at rest
+roller_r  = 2.5;
+
+/* [Clamp] */
+bridge_t = 5;   gap = 0.2;
+leg_front_t = 6;  leg_back_t = 4;  leg_len = 9;   // legs run along the block faces, +X (longer hits the slide ring body)
+m4 = 4.0;  m4_nut_af = 7.0;  m4_nut_h = 3.2;
+clamp_z0 = 143;                 // bridge bottom
+bot_sw_z0 = 143;                // bottom switch body: z 143..171  (hinge low, roller at the TOP end)
+top_sw_z0 = 180;                // top switch body:    z 180..208  (hinge high, roller at the BOTTOM end)
+clamp_z1 = top_sw_z0 + sw_l;    // bridge top
+leg_z0 = 145;  leg_z1 = blk_z1 - 1;
+
+/* [Strikers] */
+bar_w = 8;  bar_h = 24;  ramp = 7;
+base_y_len = 12;                // base block depth in front of the plate
+base_x0 = 87.3;  base_x1 = blk_x - 0.4;
+key_w = 6.2;  key_d = 3.0;  key_l = 5;
+m6 = 6.0;  m6_head_d = 11.5;  m6_head_h = 6.5;  m6_nut_af = 10; m6_nut_h = 5;
+bot_click_dz = -2.5;            // bottom switch clicks here (hard stop is -5.3)
+top_click_dz = 135;             // top switch clicks here (hard stop is +142.1)
+tol = 0.25;
+$fn = 64;
+
+// ---- derived ----
+bridge_x1 = blk_x - gap;                 // bridge inner face (against the block)
+bridge_x0 = bridge_x1 - bridge_t;        // bridge outer face (switches mount here)
+roller_x  = bridge_x0 - sw_t/2;          // roller centre x
+sw_y0 = blk_yc - sw_w/2;  sw_y1 = blk_yc + sw_w/2;   // switch body y range; lever face at sw_y1
+roller_rest_y = sw_y1 + lever_out;
+// bottom switch: hinge low, roller at top end; top switch: hinge high, roller at bottom end
+bot_roller_z = bot_sw_z0 + sw_l - 2;
+top_roller_z = top_sw_z0 + 2;
+// bar front face: pressed-roller contact. y_f = 14.7 gives ~5.7 mm of lever deflection on the flat.
+bar_yf = sw_y1 + 3.8;
+// ramp geometry from roller-centre analysis: click when roller deflection = 4 mm
+c45 = roller_r/sqrt(2);
+dz_off = (roller_rest_y - 4 - bar_yf) + 2*c45;     // ramp start offset relative to roller z at click
+bot_zB = (bot_roller_z + bot_click_dz) - dz_off;        // top-of-flat start for the bottom bar
+top_zA = (top_roller_z + top_click_dz) + dz_off;        // bottom-of-flat start for the top bar
+
+module hexnut(af, h) { cylinder(d = (af + tol)/cos(30), h = h, $fn = 6); }
+
+// ---------------- clamp ----------------
+module clamp() {
+    ytot0 = blk_y0 - gap - leg_front_t;  ytot1 = blk_y1 + gap + leg_back_t;
+    difference() {
+        union() {
+            // bridge
+            translate([bridge_x0, ytot0, clamp_z0]) cube([bridge_t, ytot1 - ytot0, clamp_z1 - clamp_z0]);
+            // legs along the block faces
+            translate([bridge_x1 - 0.01, ytot0, leg_z0]) cube([leg_len + 0.01, leg_front_t, leg_z1 - leg_z0]);
+            translate([bridge_x1 - 0.01, blk_y1 + gap, leg_z0]) cube([leg_len + 0.01, leg_back_t, leg_z1 - leg_z0]);
+        }
+        // M4 pressure screws through the front leg (push the block against the back leg)
+        for (z = [leg_z0 + 11, leg_z1 - 11]) translate([bridge_x1 + leg_len - 6, ytot0 - 1, z]) rotate([-90, 0, 0]) {
+            cylinder(d = m4 + tol, h = leg_front_t + 2);
+            translate([0, 0, 0]) cylinder(d = (m4_nut_af + tol)/cos(30), h = m4_nut_h + 0.6, $fn = 6);   // nut pocket on the outside
+        }
+        // switch screw holes along X, nut pockets on the inner face (closed by the block when mounted)
+        for (zc = [bot_sw_z0 + sw_l/2, top_sw_z0 + sw_l/2], s = [-1, 1])
+            translate([bridge_x0 - 0.1, blk_yc, zc + s*sw_hole_sp/2]) rotate([0, 90, 0]) {
+                cylinder(d = sw_screw_d + tol, h = bridge_t + 0.2);
+                translate([0, 0, bridge_t - sw_nut_h - 0.5 + 0.1]) hexnut(sw_nut_af, sw_nut_h + 0.6);
+            }
+    }
+}
+
+// ---------------- strikers ----------------
+// profile in (y,z): bar from the back (y_back) to the front face y = bar_yf, with a 45-deg ramp on the
+// edge that faces the approaching roller.  up = true: ramp on the LOWER front edge (slide rising).
+module striker(up, z_ramp) {
+    y_back = plate_y - base_y_len;
+    // bar polygon (y,z): extruded along X (width bar_w)
+    zl = up ? z_ramp - ramp : z_ramp + ramp - bar_h;       // bar bottom
+    zh = zl + bar_h;
+    pts = up ? [[bar_yf, z_ramp], [bar_yf + ramp, z_ramp - ramp], [y_back + 0.01, z_ramp - ramp], [y_back + 0.01, zh], [bar_yf, zh]]
+             : [[bar_yf, zl], [y_back + 0.01, zl], [y_back + 0.01, z_ramp + ramp], [bar_yf + ramp, z_ramp + ramp], [bar_yf, z_ramp]];
+    // base block + bolt
+    bolt_z = up ? zl - 9 : zh + 9;
+    bz0 = up ? bolt_z - 8 : zl;   bz1 = up ? zh : bolt_z + 8;
+    difference() {
+        union() {
+            translate([base_x0, 0, 0]) rotate([90, 0, 90]) linear_extrude(bar_w) polygon(pts);
+            translate([base_x0, y_back, bz0]) cube([base_x1 - base_x0, base_y_len, bz1 - bz0]);
+            // anti-rotation keys that drop into the slot
+            for (dz = [-8, 8]) translate([slot_x - key_w/2, plate_y, bolt_z + dz - key_l/2]) cube([key_w, key_d, key_l]);
+        }
+        // M6 bolt through block + head counterbore from the front face
+        translate([slot_x, y_back - 1, bolt_z]) rotate([-90, 0, 0]) {
+            cylinder(d = m6 + 0.4, h = base_y_len + key_d + 2);
+            cylinder(d = m6_head_d + tol, h = m6_head_h + 1);
+        }
+    }
+}
+
+// ---------------- ghosts ----------------
+module switch_ghost(zc, roller_z) {
+    color("red", 0.45) {
+        translate([bridge_x0 - sw_t, sw_y0, zc - sw_l/2]) cube([sw_t, sw_w, sw_l]);
+        translate([roller_x, roller_rest_y, roller_z]) rotate([0, 90, 0]) cylinder(r = roller_r, h = 3, center = true);
+    }
+}
+
+if (part == "all" || part == "clamp") clamp();
+if (part == "all" || part == "striker_bottom") striker(false, bot_zB);
+if (part == "all" || part == "striker_top") striker(true, top_zA);
+if (part == "all" && show_switch) {
+    %switch_ghost(bot_sw_z0 + sw_l/2, bot_roller_z);
+    %switch_ghost(top_sw_z0 + sw_l/2, top_roller_z);
+}
+if (part == "all" && show_ref) {
+    %color("gray", 0.25) scale(1000) import("reference/onefinity_z_assembly.stl");
+    %color("blue", 0.2) translate([-14.69, -6.52, slide_dz]) scale(1000) import("reference/onefinity_z_slide_80mm.stl");
+}
+echo("bottom bar ramp edge z =", bot_zB, " top bar ramp edge z =", top_zA, " roller z (dz=0): bottom", bot_roller_z, "top", top_roller_z);
