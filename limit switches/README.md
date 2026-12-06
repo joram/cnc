@@ -9,6 +9,7 @@ metres — scale by 1000) plus typical KW12-3 specs; verify with calipers before
 | `kw12_x50_endblock_mount.scad` | X-axis clip for the shaft end block (`end_dir` / `side` pick the corner) |
 | `kw12_z_mount.scad` | Z-axis top (home) limit: collar on a 16 mm rod, switch beside it (`rod = "L"` or `"R"`) |
 | `stl/` | Exported STLs (4 X-axis corners, 2 Z-axis rods) |
+| `print_plate_bambu_x1.scad` / `stl/print_plate_bambu_x1.stl` | One 256 × 256 mm plate (Bambu X1) with all six parts in print orientation: 4 X/Y end-block clips (one per corner, no supports) and 2 Z top-limit collars (collar flat on the bed). Delete lines in the scad to print fewer. Largest part height is 20.5 mm. |
 | `reference/` | Onefinity part meshes used for measuring and clearance checks (not mine; see note) |
 
 ## X-axis end-block clip
