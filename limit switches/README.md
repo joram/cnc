@@ -28,7 +28,7 @@ profile (88 mm wide at the shaft levels, ~56 mm at its waist). If the Y carriage
 - Slide rises until its flange top is ~10 mm short of the cap at the hard stop (switch triggers ~7 mm earlier).
   `maximize_travel = false` + `trigger_z` lets you trade travel for a different trigger height.
 - Assumes the slide STL's z heights match the Z assembly STL (x/y are offset by +14.69 / +6.52 and are corrected).
-- Only the top (Z+) limit exists so far; no bottom limit, and no Y-axis mount (no Y end-block mesh yet).
+- Only the top (Z+) limit exists so far; there is no bottom (Z-) limit.
 
 ## Checks run
 Each exported STL was intersected against the reference meshes (block / assembly / slide at its hard-stop
