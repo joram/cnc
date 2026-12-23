@@ -17,6 +17,8 @@ screws and nuts.
 One Bambu Lab X1 plate (256 × 256 mm), 134 × 169 mm used: the X clip in both lateral variants (pick the side with
 more room), the Z slide clamp, the two Z strikers (printed standing, tallest 75.5 mm), and the two Y clips (printed on
 their outer wall face, plate standing up).
+`stl/print_plate_bambu_x1_rev2_fixed.stl` is the reprint plate after the switch-size fix: the same parts without the two
+strikers (`python3 make_print_plate.py rev2_fixed`).
 Regenerate or trim with `python3 make_print_plate.py` (edit `PARTS`). PETG or ASA rather than PLA near a spindle.
 
 | File | What it is |

@@ -5,10 +5,11 @@ Parts are read from stl/ (exported from the .scad files), rotated into their pri
 dropped onto z = 0 and shelf-packed with an 8 mm gap, centred on the bed. No boolean ops: the vertices
 are transformed directly, so it is exact and does not depend on OpenSCAD's CGAL.
 
-    python3 make_print_plate.py            # from this folder
+    python3 make_print_plate.py            # from this folder: every part
+    python3 make_print_plate.py rev2_fixed # only the parts with switch holes -> ..._rev2_fixed.stl
 Edit PARTS to print fewer / different parts.
 """
-import math, os, re, struct
+import math, os, re, struct, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 BED, GAP = 256.0, 8.0
@@ -28,6 +29,13 @@ PARTS = [
     # row 3: Y-axis idle-end clips, one per side (either clip fits either rail; pick the side with room)
     [("y_idle_endblock_plusX", Y_PLUS), ("y_idle_endblock_minusX", Y_MINUS)],
 ]
+
+SUFFIX = sys.argv[1] if len(sys.argv) > 1 else ""
+if SUFFIX == "rev2_fixed":     # reprint after the switch-size fix: the strikers hold no switch and slide to adjust
+    PARTS = [[p for p in row if "striker" not in p[0]] for row in PARTS]
+elif SUFFIX:
+    sys.exit(f"unknown plate {SUFFIX!r}")
+NAME = "print_plate_bambu_x1" + ("_" + SUFFIX if SUFFIX else "")
 
 def load_tris(path):
     d = open(path, "rb").read()
@@ -55,7 +63,7 @@ W = max(max(i[4] + i[3][0] for i in placed), 0); H = y - GAP
 assert W <= BED and H <= BED, f"layout {W:.0f} x {H:.0f} does not fit the {BED:.0f} mm bed"
 ox, oy = (BED - W) / 2, (BED - H) / 2
 
-out = ["solid print_plate_bambu_x1"]
+out = [f"solid {NAME}"]
 count = 0
 for name, tris, mn, size, x, yy in placed:
     d = (ox + x - mn[0], oy + yy - mn[1], -mn[2])
@@ -68,6 +76,6 @@ for name, tris, mn, size, x, yy in placed:
         out.append(f"facet normal {n[0]/l:.6f} {n[1]/l:.6f} {n[2]/l:.6f}\n outer loop")
         out += [f"  vertex {p[0]:.5f} {p[1]:.5f} {p[2]:.5f}" for p in (a, b, c)]
         out.append(" endloop\nendfacet"); count += 1
-out.append("endsolid print_plate_bambu_x1")
-open(os.path.join(HERE, "stl", "print_plate_bambu_x1.stl"), "w").write("\n".join(out) + "\n")
+out.append(f"endsolid {NAME}")
+open(os.path.join(HERE, "stl", NAME + ".stl"), "w").write("\n".join(out) + "\n")
 print(f"layout {W:.1f} x {H:.1f} mm on a {BED:.0f} mm bed, {count} triangles")
