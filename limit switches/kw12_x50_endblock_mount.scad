@@ -15,6 +15,8 @@
 //
 // !! Switch dims are typical KW12-3; calipers beat my numbers.
 
+use <bed_relief.scad>
+
 end_dir = 1;      // +1 = +Y end face, -1 = -Y end face
 side    = 1;      // +1 = +X side, -1 = -X side
 show_block  = true;   // translucent reference only (preview, not exported)
@@ -70,6 +72,10 @@ plate_x0 = 16.5;       // inner edge of plate (clear of ball-screw bore at x=15)
 gap     = 0.35;        // gap between block and wall
 tongue_len = 14;       // how far the tongue rides back into the recess
 tongue_t   = 3.2;
+
+/* [Print-bed relief (anti-warp)] */
+corner_r    = 3;       // radius on the vertical corners of the face that sits on the print bed
+bed_chamfer = 0.5;     // chamfer around that face
 $fn = 64;
 
 wall_in  = shoulder_x + gap;           // wall inner face x
@@ -83,7 +89,21 @@ wall_z1  = max(hole_z2, sw_z + sw_l/2) + 3;
 
 module hexnut(af, h) { cylinder(d = (af + tol)/cos(30), h = h, $fn = 6); }
 
+// Bed footprint (plate front, printed face down): the plate with r = corner_r corners plus the wall strip
+// that runs on past it, whose 5 mm width only allows a smaller radius.
+module print_envelope() {
+    h = face_y + plate_t - wall_y0 + 1;
+    translate([0, face_y + plate_t, 0]) rotate([90, 0, 0]) {
+        bed_prism(plate_x0, wall_out, plate_z0, plate_z1, h, corner_r, bed_chamfer);
+        bed_prism(wall_in, wall_out, wall_z0, wall_z1, h, min(corner_r, wall_t/2 - 0.5), bed_chamfer);
+    }
+}
+
 module clip() {
+    intersection() { print_envelope(); clip_body(); }
+}
+
+module clip_body() {
     difference() {
         union() {
             // face plate (sits on the end face, +Y side)

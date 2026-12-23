@@ -16,6 +16,8 @@
 //
 // !! KW12-3 dims are typical values; measure yours.
 
+use <bed_relief.scad>
+
 side        = 1;      // +1 = clip on the +X side, -1 = -X side
 show_block  = true;   // translucent reference (preview only)
 show_switch = true;   // preview only
@@ -47,6 +49,10 @@ plate_t = 5;  wall_t = 5;  gap = 0.35;
 plate_x0 = 16.8;       // inner plate edge: boss radius 15.9 + 0.9
 win_margin = 1.5;
 wall_back  = 12;       // how far the wall runs back along the block side
+
+/* [Print-bed relief (anti-warp)] */
+corner_r    = 3;       // radius on the vertical corners of the face that sits on the print bed
+bed_chamfer = 0.5;     // chamfer around that face
 $fn = 64;
 
 wall_in  = shoulder_x + gap;           // 28.61
@@ -59,6 +65,15 @@ module hexnut(af, h) { cylinder(d = (af + tol)/cos(30), h = h, $fn = 6); }
 
 // design frame: carriage toward +Y (mirrored at the end). d = distance in front of the end face.
 module clip() {
+    // bed footprint = the wall's outer face (printed face down); the plate stands up inside it
+    intersection() {
+        translate([wall_out, 0, 0]) rotate([0, -90, 0])
+            bed_prism(plate_z0, plate_z1, face - wall_back, face + sw_front_d, wall_out - plate_x0 + 1, corner_r, bed_chamfer);
+        clip_body();
+    }
+}
+
+module clip_body() {
     difference() {
         union() {
             // face plate
