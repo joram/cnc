@@ -36,11 +36,15 @@ slot_w  = 6.84;
 slot_z0 = 140.0;  slot_z1 = 343.1;   // slot ends
 
 /* [KW12-3] */
-sw_l = 28.0;  sw_w = 15.8;  sw_t = 10.2;
-sw_hole_sp = 20.3;
-sw_screw_d = 2.5;  sw_nut_af = 5.0;  sw_nut_h = 2.0;
-lever_out = 7;                  // roller protrusion past the body's lever face at rest
-roller_r  = 2.5;
+// Omron SS-5GL2 drawing (the pattern KW12-3 copies)
+sw_l = 19.8;  sw_w = 10.2;  sw_t = 6.4;
+sw_hole_sp = 9.5;
+sw_hole_up = 2.5;               // hole centres above the terminal face
+sw_screw_d = 2.0;  sw_nut_af = 4.0;  sw_nut_h = 3.1;   // M2 x 10; deep pocket recesses the nut
+lever_out = 9.2;                // roller centre past the body's lever face at rest
+op_out    = 4.4;                // roller centre past the lever face at the click
+roller_r  = 2.4;
+roller_dz = 9.75;               // roller centre from mid-length, toward the free end
 
 /* [Clamp] */
 bridge_t = 5;   gap = 0.2;
@@ -77,13 +81,13 @@ roller_x  = bridge_x0 - sw_t/2;          // roller centre x
 sw_y0 = blk_yc - sw_w/2;  sw_y1 = blk_yc + sw_w/2;   // switch body y range; lever face at sw_y1
 roller_rest_y = sw_y1 + lever_out;
 // bottom switch: hinge low, roller at top end; top switch: hinge high, roller at bottom end
-bot_roller_z = bot_sw_z0 + sw_l - 2;
-top_roller_z = top_sw_z0 + 2;
-// bar front face: pressed-roller contact. y_f = 14.7 gives ~5.7 mm of lever deflection on the flat.
-bar_yf = sw_y1 + 3.8;
-// ramp geometry from roller-centre analysis: click when roller deflection = 4 mm
+bot_roller_z = bot_sw_z0 + sw_l/2 + roller_dz;
+top_roller_z = top_sw_z0 + sw_l/2 - roller_dz;
+// bar front face: pressed-roller contact. On the flat the roller is 0.8 past the nominal click (overtravel 1.2).
+bar_yf = sw_y1 + op_out - 0.8 + roller_r;
+// ramp geometry from roller-centre analysis: click when the roller centre reaches op_out
 c45 = roller_r/sqrt(2);
-dz_off = (roller_rest_y - 4 - bar_yf) + 2*c45;     // ramp start offset relative to roller z at click
+dz_off = (sw_y1 + op_out - bar_yf) + 2*c45;     // ramp start offset relative to roller z at click
 bot_zB = (bot_roller_z + bot_click_dz) - dz_off;        // top-of-flat start for the bottom bar
 top_zA = (top_roller_z + top_click_dz) + dz_off;        // bottom-of-flat start for the top bar
 
@@ -107,7 +111,7 @@ module clamp() {
         }
         // switch screw holes along X, nut pockets on the inner face (closed by the block when mounted)
         for (zc = [bot_sw_z0 + sw_l/2, top_sw_z0 + sw_l/2], s = [-1, 1])
-            translate([bridge_x0 - 0.1, blk_yc, zc + s*sw_hole_sp/2]) rotate([0, 90, 0]) {
+            translate([bridge_x0 - 0.1, sw_y0 + sw_hole_up, zc + s*sw_hole_sp/2]) rotate([0, 90, 0]) {
                 cylinder(d = sw_screw_d + tol, h = bridge_t + 0.2);
                 translate([0, 0, bridge_t - sw_nut_h - 0.5 + 0.1]) hexnut(sw_nut_af, sw_nut_h + 0.6);
             }

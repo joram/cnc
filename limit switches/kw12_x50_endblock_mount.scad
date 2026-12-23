@@ -42,25 +42,29 @@ sw_z        = 134.8;    // switch centre height (mid_z + 38). Use mid_z - 38 = 5
 /* [Fasteners] */
 screw_d  = 5.0;        // long screw through plate into block holes (M5 / #10)
 head_d   = 9.6;        // counterbore for screw head
-head_h   = 3.5;
-sw_screw_d = 2.5;      // M2.5 into switch holes
-sw_nut_af  = 5.0;
-sw_nut_h   = 2.0;
+head_h   = 11.8;      // deep counterbore: leaves 1.5 mm under the head, so screw length ignores plate_t
+sw_screw_d = 2.0;      // M2 x 10 through the switch (its holes are 2.35)
+sw_nut_af  = 4.0;
+sw_nut_h   = 3.1;      // pocket depth: recesses a 1.6 nut so an M2 x 10 does not poke out
 tol        = 0.25;
 
 /* [KW12-3 switch] */
-sw_l = 28.0;  sw_w = 15.8;  sw_h = 10.2;
-sw_hole_sp = 20.3;
+// Omron SS-5GL2 drawing (the pattern KW12-3 copies)
+sw_l = 19.8;  sw_w = 10.2;  sw_h = 6.4;
+sw_hole_sp = 9.5;
+sw_hole_up = 2.5;      // hole centres above the terminal face (NOT centred on the width)
+roller_dz  = 9.75;     // roller centre from mid-length, toward the free end
 // Orientation: switch LENGTH runs along Z, WIDTH along Y (toward the carriage), THICKNESS along X
 // (mounting screws go through the thickness into the wall). The button / roller-lever side is the
 // long edge facing +Y, so the carriage pushing along -Y deflects the lever the way it is meant to
 // move. The solder-terminal edge faces back toward the block.
-lever_out   = 7;       // how far the roller sticks out past the body's button face at rest
+lever_out   = 9.2;     // roller centre past the body's button face at rest
 lever_up    = true;    // true = lever hinge at the bottom, roller at the TOP end (carriage is
                        // full width up there; at the waist it is only ~56 mm wide)
 
 /* [Clip] */
-plate_t = 5;           // face plate thickness
+plate_t = 13.3;        // face plate thickness. Sets the switch position: the Z back plate hits this end block
+                       // with the carriage 19.1 mm from the face, so the click has to come just before that
 wall_t  = 5;           // side wall thickness
 plate_x0 = 16.5;       // inner edge of plate (clear of ball-screw bore at x=15)
 gap     = 0.35;        // gap between block and wall
@@ -71,10 +75,9 @@ $fn = 64;
 wall_in  = shoulder_x + gap;           // wall inner face x
 wall_out = wall_in + wall_t;           // wall outer face x (switch seats here)
 sw_front_y = face_y + plate_t;          // switch button face flush with the plate front
-sw_cy      = sw_front_y - sw_w/2;
-wall_y0    = sw_front_y - sw_w - 4;     // wall starts a little behind the switch
+wall_y0    = face_y - 14.8;             // wall runs back along the block side (locates the clip)
 plate_z0 = hole_z1 - 8;
-plate_z1 = hole_z2 + 8;
+plate_z1 = hole_z2 + 6;     // stays below the switch nut pockets
 wall_z0  = min(hole_z1, sw_z - sw_l/2) - 3;
 wall_z1  = max(hole_z2, sw_z + sw_l/2) + 3;
 
@@ -102,7 +105,7 @@ module clip() {
             translate([0, 0, plate_t - head_h]) cylinder(d = head_d + tol, h = head_h + 0.2);
         }
         // switch screw holes through wall + nut pockets open on the wall's inner face
-        for (s = [-1, 1]) translate([wall_in - 0.1, sw_cy, sw_z + s*sw_hole_sp/2]) rotate([0, 90, 0]) {
+        for (s = [-1, 1]) translate([wall_in - 0.1, sw_front_y - sw_w + sw_hole_up, sw_z + s*sw_hole_sp/2]) rotate([0, 90, 0]) {
             cylinder(d = sw_screw_d + tol, h = wall_t + 0.2);
             hexnut(sw_nut_af, sw_nut_h + 0.5);
         }
@@ -115,12 +118,12 @@ module switch_ghost() {
         translate([wall_out, sw_front_y - sw_w, sw_z - sw_l/2]) cube([sw_h, sw_w, sw_l]);
         // roller lever lying along the button face, hinged at one end, angled out at rest
         z_h = lever_up ? sw_z - sw_l/2 + 2 : sw_z + sw_l/2 - 2;     // hinge
-        z_t = lever_up ? sw_z + sw_l/2 + 1 : sw_z - sw_l/2 - 1;     // roller end
+        z_t = lever_up ? sw_z + roller_dz : sw_z - roller_dz;        // roller end
         translate([wall_out + sw_h/2 - 0.6, 0, 0]) rotate([90, 0, 90])
             linear_extrude(1.2) polygon([[sw_front_y, z_h - 0.6], [sw_front_y, z_h + 0.6],
                                          [sw_front_y + lever_out, z_t + 0.6], [sw_front_y + lever_out, z_t - 0.6]]);
         translate([wall_out + sw_h/2, sw_front_y + lever_out, z_t]) rotate([0, 90, 0])
-            cylinder(d = 5, h = 3, center = true);                    // roller
+            cylinder(d = 4.8, h = 3.2, center = true);                    // roller
     }
 }
 

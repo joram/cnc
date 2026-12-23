@@ -19,3 +19,17 @@ translate([-236.62, 294.95, -149.47]) color("deepskyblue") import("stl/z_slide_c
 // The clips are exported in block-local coordinates (block centre y = 1023.54).
 translate([0, 1023.54, 0]) color("orange") import("stl/y_idle_endblock_plusX.stl");
 translate([-1423.67, 1023.54, 0]) color("orange") import("stl/y_idle_endblock_plusX.stl");
+
+// Switch bodies and rollers (dark), Omron SS-5GL2 size. Same coordinates as the clips they sit on.
+module sw(body, size, roller) {
+    color([0.15,0.15,0.15]) translate(body) cube(size);
+    color("magenta") translate(roller) rotate([0,90,0]) cylinder(r = 2.4, h = 3.2, center = true, $fn = 32);
+}
+multmatrix([[0,-1,0,-1423.67],[1,0,0,429.35],[0,0,1,8.37],[0,0,0,1]]) mirror([0,1,0])
+    sw([33.95, 32.31, 124.9], [6.4, 10.2, 19.8], [37.15, 51.71, 144.55]);
+for (dx = [0, -1423.67]) translate([dx, 1023.54, 0]) mirror([0,1,0])
+    sw([22.21, 33.91, -76.33], [6.4, 10.2, 19.8], [25.41, 53.31, -56.68]);
+translate([-236.62, 294.95, -149.47]) {
+    sw([90, -2.15, 143], [6.4, 10.2, 19.8], [93.2, 17.25, 162.65]);
+    sw([90, -2.15, 180], [6.4, 10.2, 19.8], [93.2, 17.25, 180.15]);
+}

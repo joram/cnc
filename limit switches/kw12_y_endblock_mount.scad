@@ -32,13 +32,15 @@ mid_z       = -66.43;   // waist centre
 
 /* [Fasteners] */
 screw_d = 6.0;  head_d = 10.4;  head_h = 3.5;     // M6
-sw_screw_d = 2.5;  sw_nut_af = 5.0;  sw_nut_h = 2.0;
+sw_screw_d = 2.0;  sw_nut_af = 4.0;  sw_nut_h = 3.1;   // M2 x 10; deep pocket recesses the nut
 tol = 0.25;
 
 /* [KW12-3 switch] */
-sw_l = 28.0;  sw_w = 15.8;  sw_t = 10.2;  sw_hole_sp = 20.3;
-lever_out = 7;  roller_r = 2.5;
-sw_front_d = 16.2;     // switch button face, mm in front of the end face (carriage hits it at 16.2, see README)
+// Omron SS-5GL2 drawing (the pattern KW12-3 copies)
+sw_l = 19.8;  sw_w = 10.2;  sw_t = 6.4;  sw_hole_sp = 9.5;
+sw_hole_up = 2.5;      // hole centres above the terminal face
+lever_out = 9.2;  roller_r = 2.4;  roller_dz = 9.75;
+sw_front_d = 14.9;     // switch button face, mm in front of the end face (see README)
 
 /* [Clip] */
 plate_t = 5;  wall_t = 5;  gap = 0.35;
@@ -74,7 +76,7 @@ module clip() {
             translate([0, 0, plate_t - head_h]) cylinder(d = head_d + tol, h = head_h + 0.2);
         }
         // switch screws along X through the wall; nut pockets open on the wall's outer face
-        for (s = [-1, 1]) translate([wall_in - 0.1, face + sw_front_d - sw_w/2, mid_z + s*sw_hole_sp/2])
+        for (s = [-1, 1]) translate([wall_in - 0.1, face + sw_front_d - sw_w + sw_hole_up, mid_z + s*sw_hole_sp/2])
             rotate([0, 90, 0]) {
                 cylinder(d = sw_screw_d + tol, h = wall_t + 0.2);
                 translate([0, 0, wall_t - sw_nut_h - 0.5 + 0.1]) hexnut(sw_nut_af, sw_nut_h + 0.6);
@@ -89,8 +91,8 @@ module switch_ghost() {
         xm = (sw_x0 + sw_x1)/2;
         translate([xm - 0.6, 0, 0]) rotate([90, 0, 90]) linear_extrude(1.2)
             polygon([[face + sw_front_d, sw_z0 + 1.4], [face + sw_front_d, sw_z0 + 2.6],
-                     [face + sw_front_d + lever_out, sw_z1 + 1.6], [face + sw_front_d + lever_out, sw_z1 + 0.4]]);
-        translate([xm, face + sw_front_d + lever_out, sw_z1 + 1]) rotate([0, 90, 0]) cylinder(r = roller_r, h = 3, center = true);
+                     [face + sw_front_d + lever_out, mid_z + roller_dz + 0.6], [face + sw_front_d + lever_out, mid_z + roller_dz - 0.6]]);
+        translate([xm, face + sw_front_d + lever_out, mid_z + roller_dz]) rotate([0, 90, 0]) cylinder(r = roller_r, h = 3, center = true);
     }
 }
 

@@ -1,8 +1,10 @@
 # KW12-3 limit-switch mounts — Onefinity Journeyman X-50
 
-Parametric OpenSCAD mounts for KW12-3 roller-lever microswitches. **None of this has been printed or
-test-fitted yet.** Dimensions come from the Onefinity reference meshes in `reference/` (in metres — scale by 1000)
-plus typical KW12-3 specs; verify with calipers before printing.
+Parametric OpenSCAD mounts for KW12-3 roller-lever microswitches. **Not yet test-fitted on the machine.** A first print showed the switch
+holes were for the wrong (larger) switch; this has been corrected. Dimensions come from the Onefinity reference meshes
+in `reference/` (in metres — scale by 1000) and the Omron SS-5GL2 drawing, the pattern KW12-3 switches copy: body
+19.8 × 10.2 × 6.4 mm, 2.35 mm holes 9.5 mm apart, 2.5 mm above the terminal face. Each switch takes two **M2 × 10**
+screws and nuts.
 
 ## Status
 | Axis | Status |
@@ -38,6 +40,9 @@ The parts do not intersect any machine hardware (checked by testing machine vert
 - The block's 5.08 mm through-holes at x = ±23.57, z = 73.2 / 120.35 (47.15 mm apart) are the **NEMA 23 motor mounting
   holes**. The clip bolts through them, so it only fits the **idle** end block; the motor end is occupied by the motor
   (on the machine model: motor on the x = 0 block, idle block at x = −1423.7).
+- **The face plate is 13.3 mm thick** so the switch reaches far enough. The left edge of the Z back plate hits the idle
+  block while the carriage is still 19.1 mm from its face, so a switch near the face would never click. The margin
+  between click and stop is only about 1 mm: **check on the machine** that it clicks before the axis stops.
 - Switch on the wall's outer face, lever facing the carriage. Raised to z = 134.8 so the lever meets the carriage where it
   is full width (88 mm; only ~56 mm at its waist). You supply long screws (~M5 / #10).
 - Block shoulder width (x = ±28.6) is from a render, good to about ±0.2 mm.
@@ -54,15 +59,14 @@ Measured from `reference/onefinity_y_rail_assembly.stl` (rail frame, mm; the idl
   The X clip puts its lever at x ≈ ±39, outside all of that, so it can't be used on Y.
 - **The design:** a plate on the carriage-facing end face, bolted into the two side channels with M6 screws, with a
   window in the waist; an outer wall (x 28.6 to 33.6) hugs the shoulders and carries the switch on its **inner** face.
-  The switch body sits in the waist, thickness along x, lever pointing at the carriage, roller at x ≈ 23.5 (inside
-  both housings and the flange) and z ≈ −51. The **ball-nut flange** presses the lever (the housings are above and
+  The switch body sits in the waist, thickness along x, lever pointing at the carriage, roller at x ≈ 25.4 (inside
+  both housings and the flange) and z ≈ −57. The **ball-nut flange** presses the lever (the housings are above and
   below it in z, so they miss it).
-- **Travel:** the switch front is 16.2 mm in front of the end face. The flange hits it at full lever deflection, which
-  stops the carriage with the housings 7.2 mm from the face, about 2 mm before the plate. Without any clip the
-  machine's own limit (flange against the bearing boss) is about 3.7 mm from the face, so this costs roughly 3.5 mm of Y
-  travel at the idle end. The lever clicks at about 4 mm of deflection, so the home position is about 11 mm from the face.
+- **Travel:** the switch front is 14.9 mm in front of the end face. The switch clicks with the housings about 12.7 mm
+  from the face. It only has about 1.2 mm of overtravel after that, so homing must stop promptly; the switch body
+  itself would stop the flange with the housings 5.9 mm from the face.
 - **Checked:** each clip against the Y rail mesh (block, boss, shafts) and against the carriage moved to 12.7, 7.2 and
-  5.5 mm from the face: no intersections. That is geometry only; lever travel was not simulated.
+  5.5 mm (checked with the earlier, larger switch body) from the face: no intersections. That is geometry only; lever travel was not simulated.
 - **Needs checking on the machine:** that the nut flange really is the first thing to reach the lever; the plate and
   wall are free of other fittings on the outboard side (`side = -1` is the mirror image, for the other side); and that
   the M6 channels are open all the way through.
@@ -84,8 +88,16 @@ Instead the switches ride **on the slide** and fixed ramp bars press them:
   mesh, but verify on the machine); holding relies on clamp friction, so snug the screws well.
 
 ## Checks run
-Each exported STL was intersected against the reference meshes, and tested against the full machine. Only flat face
-contact remains. That is geometry only — lever travel and real carriage motion were not simulated.
+Against `reference/onefinity_full_machine.stl`, using dense surface samples (penetration over 0.05 mm counts), with
+switch bodies and terminals included. Levers are approximated as a roller moving straight in; wiring is not modelled.
+
+- **In place:** every clip on the print plate, the Z parts and every switch are clear.
+- **Z:** clear over -5.3 to +142.1 mm. Both switches click at the design heights (-2.5 and +135), with at most 5.6 mm
+  of lever deflection (limit about 6.0).
+- **X:** the carriage plate presses the lever. It clicks 1.1 mm before the machine's own stop (Z back plate against
+  the idle block).
+- **Y:** the ball-nut flange presses the lever. It clicks 9.1 mm before the machine's own stop (flange against the
+  bearing boss).
 
 ## Reference meshes
 `reference/*.stl` are Onefinity Journeyman part models and the full machine, downloaded for measuring; they are not
