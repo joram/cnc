@@ -14,12 +14,22 @@ screws and nuts.
 | **Y1, Y2** | Designed (`kw12_y_endblock_mount.scad`): inner clip on each rail's idle end block, one per side (either fits either rail). The X clip does **not** fit Y. |
 
 ## Print plate: `stl/print_plate_bambu_x1.stl`
-One Bambu Lab X1 plate (256 × 256 mm), 134 × 169 mm used: the X clip in both lateral variants (pick the side with
-more room), the Z slide clamp, the two Z strikers (printed standing, tallest 75.5 mm), and the two Y clips (printed on
+One plate (fits a 256 × 256 mm bed; printed on a Bambu H2D), 134 × 202 mm used: the X clip in both lateral variants (pick the side with
+more room; printed with the face plate's front on the bed), the Z slide clamp, the two Z strikers (printed lying on a side face, ramp end up), and the two Y clips (printed on
 their outer wall face, plate standing up).
 `stl/print_plate_bambu_x1_rev2_fixed.stl` is the reprint plate after the switch-size fix: the same parts without the two
 strikers (`python3 make_print_plate.py rev2_fixed`).
 Regenerate or trim with `python3 make_print_plate.py` (edit `PARTS`). PETG or ASA rather than PLA near a spindle.
+
+**Anti-warp relief (for ASA):** the X clips, Y clips and Z clamp have the vertical corners of their bed face rounded
+(`corner_r` = 3 mm; 2 mm on the X clip's 5 mm wall strip) and a 0.5 mm chamfer around that face (`bed_chamfer`), from
+`bed_relief.scad`. It only removes material at outside corners, so fits and the clearance checks are unchanged. The
+strikers get the same treatment on the side face they lie on (3 mm on the bar, base and jaw; 1 mm on the slot tab,
+whose side face bears on the slot wall).
+Nothing on the plate needs supports. The strikers print lying down so the M6-clamped jaw and tab are not joined on a
+layer line; their slot tab is the full 24 mm striker height for that (it was 16 mm), which leaves the bottom striker
+about 2.3 mm of downward adjustment before the tab meets the slot's rounded end.
+Export STLs with `flatpak run org.openscad.OpenSCAD -o stl/<name>.stl -D ... <file>.scad`.
 
 | File | What it is |
 |---|---|
@@ -27,12 +37,14 @@ Regenerate or trim with `python3 make_print_plate.py` (edit `PARTS`). PETG or AS
 | `kw12_y_endblock_mount.scad` | Y idle-end clip (`side` = ±1) |
 | `kw12_z_slide_limits.scad` | Z top + bottom limits: slide clamp carrying two switches + two ramp strikers |
 | `make_print_plate.py` | builds the combined plate STL from `stl/` |
+| `bed_relief.scad` | rounded-corner + chamfered print-bed footprint used by the three mount files |
 | `render_on_machine.scad` + `renders/` | the parts placed on the full machine model (see below) |
 | `stl/` | exported STLs |
 | `reference/` | Onefinity part meshes and the full machine (not mine; see note) |
 
 ## Parts on the full machine
-`renders/machine_overview.png`, `z_axis_closeup.png`, `x_idle_end_closeup.png` (from `render_on_machine.scad`).
+`renders/machine_overview.png`, `z_axis_closeup.png`, `x_idle_end_closeup.png`, `y_idle_end_closeup.png`. The placements are
+the ones in `render_on_machine.scad`; the current images were rendered in Blender from the same STLs and transforms.
 Placements were found by matching the reference meshes inside `reference/onefinity_full_machine.stl`:
 the X end blocks at x = 0 and x = −1423.7 (rotated 90°), the Z assembly (no rotation), and the slide, which sits
 5.45 mm below its position in its reference file — i.e. at the bottom hard stop.

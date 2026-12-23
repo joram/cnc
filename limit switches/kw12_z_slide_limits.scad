@@ -17,6 +17,8 @@
 // !! KW12-3 dims are typical values; measure yours. The edge jaw needs ~10 mm of free space to the LEFT of
 // !! the back plate's left edge (x < 86.4); the mesh shows nothing there, but check on the machine.
 
+use <bed_relief.scad>
+
 part = "all";            // "all" | "clamp" | "striker_bottom" | "striker_top"
 show_switch = true;      // preview only
 show_ref    = true;      // preview only: slide + assembly
@@ -56,6 +58,10 @@ top_sw_z0 = 180;                // top switch body:    z 180..208  (hinge high, 
 clamp_z1 = top_sw_z0 + sw_l;    // bridge top
 leg_z0 = 145;  leg_z1 = blk_z1 - 1;
 
+/* [Print-bed relief (anti-warp)] */
+corner_r    = 3;       // radius on the vertical corners of the face that sits on the print bed
+bed_chamfer = 0.5;     // chamfer around that face
+
 /* [Strikers] */
 bar_w = 8;  bar_h = 24;  ramp = 7;
 base_y_len = 12;                // base block depth in front of the plate
@@ -65,7 +71,8 @@ slot_x0 = 92.68;  slot_x1 = 99.52;   // slot walls (measured)
 jaw_t = 10;                     // edge jaw thickness (holds the M6 nuts)
 jaw_gap = 0.3;                  // jaw to plate-edge clearance before the screws are tightened
 tab_w = 6.0;                    // tab in the slot (slot is 6.84 wide)
-tab_len = 16;                   // tab length along z
+tab_len = bar_h;                // tab length along z: full striker height, so it prints lying down with no overhang
+tab_r   = 1;                    // bed-corner radius on the tab (small: its side face bears on the slot wall)
 m6 = 6.0;  m6_nut_af = 10;  m6_nut_h = 5;
 jaw_x0 = plate_edge_x - jaw_gap - jaw_t;
 base_x0 = jaw_x0;
@@ -96,6 +103,10 @@ module hexnut(af, h) { cylinder(d = (af + tol)/cos(30), h = h, $fn = 6); }
 // ---------------- clamp ----------------
 module clamp() {
     ytot0 = blk_y0 - gap - leg_front_t;  ytot1 = blk_y1 + gap + leg_back_t;
+    // bed footprint = the bridge's outer face (printed face down); the legs stand up inside it
+    intersection() {
+    translate([bridge_x0, 0, 0]) rotate([0, 90, 0])
+        bed_prism(-clamp_z1, -clamp_z0, ytot0, ytot1, bridge_t + leg_len + 1, corner_r, bed_chamfer);
     difference() {
         union() {
             // bridge
@@ -116,12 +127,37 @@ module clamp() {
                 translate([0, 0, bridge_t - sw_nut_h - 0.5 + 0.1]) hexnut(sw_nut_af, sw_nut_h + 0.6);
             }
     }
+    }
 }
 
 // ---------------- strikers ----------------
 // profile in (y,z): bar from the back (y_back) to the front face y = bar_yf, with a 45-deg ramp on the
 // edge that faces the approaching roller.  up = true: ramp on the LOWER front edge (slide rising).
+// Prints lying on a z end face with the ramp end up: striker_bottom on its low-z face, striker_top on its
+// high-z face. Every feature is a straight column off that face, so there are no overhangs.
 module striker(up, z_ramp) {
+    y_back = plate_y - base_y_len;
+    zl0 = up ? z_ramp - ramp : z_ramp + ramp - bar_h;
+    jy1 = plate_y + plate_t - 0.3;
+    bar_r = min(corner_r, bar_w/2 - 0.5);
+    intersection() {
+        // bed footprint: bar + base + jaw with rounded outside corners, plus the tab (and the base corner
+        // beside it) with only a small radius
+        translate([0, 0, up ? zl0 + bar_h : zl0]) mirror([0, 0, up ? 1 : 0]) bed_column(bar_h, bed_chamfer)
+            offset(r = tab_r) offset(r = -tab_r) {
+                offset(r = bar_r) offset(r = -bar_r) {
+                    translate([87.3, bar_yf]) square([bar_w, y_back - bar_yf + 0.01]);
+                    translate([base_x0, y_back]) square([base_x1 - base_x0, base_y_len]);
+                    translate([jaw_x0, plate_y - 0.01]) square([jaw_t, jy1 - plate_y + 0.01]);
+                }
+                translate([slot_x0 + 0.4, plate_y - 0.01]) square([tab_w, jy1 - plate_y + 0.01]);
+                translate([base_x1 - bar_r, plate_y - bar_r]) square([bar_r, bar_r]);
+            }
+        striker_body(up, z_ramp);
+    }
+}
+
+module striker_body(up, z_ramp) {
     y_back = plate_y - base_y_len;
     // bar polygon (y,z): extruded along X (width bar_w)
     zl = up ? z_ramp - ramp : z_ramp + ramp - bar_h;       // bar bottom
