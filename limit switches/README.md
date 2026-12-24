@@ -14,20 +14,26 @@ screws and nuts.
 | **Y1, Y2** | Designed (`kw12_y_endblock_mount.scad`): inner clip on each rail's idle end block, one per side (either fits either rail). The X clip does **not** fit Y. |
 
 ## Print plate: `stl/print_plate_bambu_x1.stl`
-One plate (fits a 256 × 256 mm bed; printed on a Bambu H2D), 134 × 202 mm used: the X clip in both lateral variants (pick the side with
-more room; printed with the face plate's front on the bed), the Z slide clamp, the two Z strikers (printed lying on a side face, ramp end up), and the two Y clips (printed on
+One plate (fits a 256 × 256 mm bed; printed on a Bambu H2D), 134 × 164 mm used: the X clip in both lateral variants (pick the side with
+more room; printed with the face plate's front on the bed), the Z slide clamp, the two Z strikers (printed standing on the jaw/tab end, 81 mm tall), and the two Y clips (printed on
 their outer wall face, plate standing up).
 `stl/print_plate_bambu_x1_rev2_fixed.stl` is the reprint plate after the switch-size fix: the same parts without the two
-strikers (`python3 make_print_plate.py rev2_fixed`).
+strikers (`python3 make_print_plate.py rev2_fixed`); `stl/print_plate_bambu_x1_strikers.stl` is only the two strikers
+(`python3 make_print_plate.py strikers`) and `stl/print_plate_bambu_x1_clips.stl` only the X and Y clips (`... clips`).
 Regenerate or trim with `python3 make_print_plate.py` (edit `PARTS`). PETG or ASA rather than PLA near a spindle.
 
 **Anti-warp relief (for ASA):** the X clips, Y clips and Z clamp have the vertical corners of their bed face rounded
 (`corner_r` = 3 mm; 2 mm on the X clip's 5 mm wall strip) and a 0.5 mm chamfer around that face (`bed_chamfer`), from
 `bed_relief.scad`. It only removes material at outside corners, so fits and the clearance checks are unchanged. The
-strikers get the same treatment on the side face they lie on (3 mm on the bar, base and jaw; 1 mm on the slot tab,
-whose side face bears on the slot wall).
-Nothing on the plate needs supports. The strikers print lying down so the M6-clamped jaw and tab are not joined on a
-layer line; their slot tab is the full 24 mm striker height for that (it was 16 mm), which leaves the bottom striker
+strikers have the chamfer and a 1 mm corner radius on their two feet (jaw and tab ends).
+Nothing on the plate needs supports. The strikers print standing on the jaw and tab ends: lying on a side face, the
+76 mm bar curled off the bed in both ASA and PLA. Standing puts the jaw and tab roots on a layer line, so tighten the
+M6 screws only until the striker stops sliding. The base's 2 mm ledge past the tab is cut at 45° so it prints
+unsupported. The pressure screws thread into **brass heat-set inserts** (M6 × 8 in each striker jaw, M4 × 6 in the Z clamp's front
+leg), pressed in from the outside face. Captive nuts in outside pockets would be pushed out by a pressure screw. For
+at least 3.3 mm of wall around the 8 mm M6 inserts the jaw is 28 mm tall (`jaw_h`, 2 mm past the bar at each end, screws 13 mm
+apart) and the jaw and tab stand 4.1 mm past the back plate's back face (`jaw_back`). The M6 hole (`m6_insert_hole` = 7.5) is sized for inserts measuring 7.0 mm on the pilot and 8.0 mm over the knurls;
+the M4 hole (`m4_insert_hole`) is provisional until measured. The slot tab is the full 24 mm striker height (it was 16 mm), which leaves the bottom striker
 about 2.3 mm of downward adjustment before the tab meets the slot's rounded end.
 Export STLs with `flatpak run org.openscad.OpenSCAD -o stl/<name>.stl -D ... <file>.scad`.
 
@@ -89,12 +95,12 @@ Measured from `reference/onefinity_y_rail_assembly.stl` (rail frame, mm; the idl
 The slide covers the whole bottom cap and rides on the rods, so nothing fixed can sit under it or on a rod.
 Instead the switches ride **on the slide** and fixed ramp bars press them:
 - **Clamp** (`z_slide_clamp`): C-clamp on the slide's plain left spindle-clamp block (x = 101.6, 27.9 × 50.8 mm,
-  no holes). Two M4 pressure screws (nut pockets on the outside of the front leg). It slides on from the left, so
+  no holes). Two M4 pressure screws (heat-set inserts in the front leg). It slides on from the left, so
   no rod or slide disassembly. Carries two switches (bottom: roller at the top end; top: roller at the bottom end),
   so each roller trails its hinge.
 - **Strikers** (`z_slide_striker_bottom/top`): ramp bars that **clamp the back plate's left edge strip** (the 6.3 mm of
-  plate between its left edge, x = 86.36, and the slot, x = 92.68) — nothing goes behind the plate. An outer jaw
-  carries two **M6** screws (nuts captured on the outside) that press the plate edge; a tab in the slot pushes back
+  plate between its left edge, x = 86.36, and the slot, x = 92.68). The jaw and tab stand 4.1 mm past the plate's back face. An outer jaw
+  carries two **M6** screws (in heat-set inserts) that press the plate edge; a tab in the slot pushes back
   on the slot's left wall, so the strip is squeezed. Loosen the screws to slide a striker to a new height. The roller
   rides a 45° ramp onto a flat, so there is overtravel and nothing is crushed.
 - Defaults: bottom switch clicks at slide −2.5 mm (hard stop −5.3); top switch clicks at +135 mm (hard stop +142.1).
