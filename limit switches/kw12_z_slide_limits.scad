@@ -53,7 +53,8 @@ roller_dz = 9.75;               // roller centre from mid-length, toward the fre
 bridge_t = 5;   gap = 0.2;
 leg_front_t = 6;  leg_back_t = 4;  leg_len = 9;   // legs run along the block faces, +X (longer hits the slide ring body)
 m4 = 4.0;
-m4_insert_hole = 5.8;           // CAD hole for the M4 x 6 brass heat-set insert (kit OD 6.0) -- PROVISIONAL, confirm with calipers
+m4_insert_hole = 5.8;           // CAD hole for the M4 x 6 brass heat-set insert (measured: 5.4 pilot, 6.0 over the knurls):
+                                // 5.6 finished, +0.2 because horizontal printed holes come out small
 clamp_z0 = 143;                 // bridge bottom
 bot_sw_z0 = 143;                // bottom switch body: z 143..171  (hinge low, roller at the TOP end)
 top_sw_z0 = 180;                // top switch body:    z 180..208  (hinge high, roller at the BOTTOM end)
@@ -194,7 +195,7 @@ module striker_body(up, z_ramp) {
 // ---------------- hardware (preview / renders only, not printed) ----------------
 // brass heat-set insert: axis +z, flush face at z = 0, pilot end at z = len. [knurl OD, pilot OD, length, thread]
 m6_ins = [8.0, 7.0, 8, 6];      // measured
-m4_ins = [6.0, 5.2, 6, 4];      // kit chart OD; pilot not measured yet
+m4_ins = [6.0, 5.4, 6, 4];      // measured
 module insert(i) {
     od = i[0];  pd = i[1];  len = i[2];
     module knurl(h, tw) linear_extrude(h, twist = tw, slices = 8)

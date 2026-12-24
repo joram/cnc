@@ -33,7 +33,8 @@ unsupported. The pressure screws thread into **brass heat-set inserts** (M6 × 8
 leg), pressed in from the outside face. Captive nuts in outside pockets would be pushed out by a pressure screw. For
 at least 3.3 mm of wall around the 8 mm M6 inserts the jaw is 28 mm tall (`jaw_h`, 2 mm past the bar at each end, screws 13 mm
 apart) and the jaw and tab stand 4.1 mm past the back plate's back face (`jaw_back`). The M6 hole (`m6_insert_hole` = 7.5) is sized for inserts measuring 7.0 mm on the pilot and 8.0 mm over the knurls;
-the M4 hole (`m4_insert_hole`) is provisional until measured. The slot tab is the full 24 mm striker height (it was 16 mm), which leaves the bottom striker
+the M4 hole (`m4_insert_hole` = 5.8) for inserts measuring 5.4 mm and 6.0 mm. Both assume a horizontal printed hole
+comes out 0.2 mm small; neither has been fit-tested. The slot tab is the full 24 mm striker height (it was 16 mm), which leaves the bottom striker
 about 2.3 mm of downward adjustment before the tab meets the slot's rounded end.
 Export STLs with `flatpak run org.openscad.OpenSCAD -o stl/<name>.stl -D ... <file>.scad`.
 
