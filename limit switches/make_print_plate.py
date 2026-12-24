@@ -9,6 +9,7 @@ are transformed directly, so it is exact and does not depend on OpenSCAD's CGAL.
     python3 make_print_plate.py rev2_fixed # only the parts with switch holes -> ..._rev2_fixed.stl
     python3 make_print_plate.py strikers   # only the two Z strikers -> ..._strikers.stl
     python3 make_print_plate.py clips      # only the X and Y end-block clips -> ..._clips.stl
+    python3 make_print_plate.py one_each   # one X clip, the Z clamp, one Y clip -> ..._one_each.stl
 Edit PARTS to print fewer / different parts.
 """
 import math, os, re, struct, sys
@@ -38,6 +39,8 @@ if SUFFIX == "rev2_fixed":     # reprint after the switch-size fix: the strikers
     PARTS = [[p for p in row if "striker" not in p[0]] for row in PARTS]
 elif SUFFIX == "clips":        # only the X and Y end-block clips
     PARTS = [[p for p in row if "endblock" in p[0]] for row in PARTS]; PARTS = [r for r in PARTS if r]
+elif SUFFIX == "one_each":     # test print: one X clip, the Z clamp and one Y clip (no strikers)
+    PARTS = [[("x50_endblock_minusY_plusX", X_FLAT_NEG), ("z_slide_clamp", Z_SIDE), ("y_idle_endblock_plusX", Y_PLUS)]]
 elif SUFFIX == "strikers":     # just the two strikers
     PARTS = [[p for p in row if "striker" in p[0]] for row in PARTS]; PARTS = [r for r in PARTS if r]
 elif SUFFIX:

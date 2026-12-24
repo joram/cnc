@@ -19,7 +19,8 @@ more room; printed with the face plate's front on the bed), the Z slide clamp, t
 their outer wall face, plate standing up).
 `stl/print_plate_bambu_x1_rev2_fixed.stl` is the reprint plate after the switch-size fix: the same parts without the two
 strikers (`python3 make_print_plate.py rev2_fixed`); `stl/print_plate_bambu_x1_strikers.stl` is only the two strikers
-(`python3 make_print_plate.py strikers`) and `stl/print_plate_bambu_x1_clips.stl` only the X and Y clips (`... clips`).
+(`python3 make_print_plate.py strikers`) and `stl/print_plate_bambu_x1_clips.stl` only the X and Y clips (`... clips`);
+`stl/print_plate_bambu_x1_one_each.stl` is a test plate with one X clip, the Z clamp and one Y clip (`... one_each`).
 Regenerate or trim with `python3 make_print_plate.py` (edit `PARTS`). PETG or ASA rather than PLA near a spindle.
 
 **Anti-warp relief (for ASA):** the X clips, Y clips and Z clamp have the vertical corners of their bed face rounded
