@@ -43,7 +43,10 @@ slot_z0 = 140.0;  slot_z1 = 343.1;   // slot ends
 sw_l = 19.8;  sw_w = 10.2;  sw_t = 6.4;
 sw_hole_sp = 9.5;
 sw_hole_up = 2.5;               // hole centres above the terminal face
-sw_screw_d = 2.0;  sw_nut_af = 4.0;  sw_nut_h = 3.1;   // M2 x 10; deep pocket recesses the nut
+sw_screw_d = 2.0;      // M2 x 10 through the switch
+sw_insert_hole = 3.0;  // CAD hole for the M2 x 4 brass heat-set insert (measured: 2.7 pilot, 3.2 over the knurls; 2.9 finished);
+                       // +0.1 because these holes print vertical
+sw_insert_len  = 4;    // pressed in from the bridge's inner face, flush; an M2 x 10 stops 1.4 mm short of that face
 lever_out = 9.2;                // roller centre past the body's lever face at rest
 op_out    = 4.4;                // roller centre past the lever face at the click
 roller_r  = 2.4;
@@ -107,7 +110,6 @@ dz_off = (sw_y1 + op_out - bar_yf) + 2*c45;     // ramp start offset relative to
 bot_zB = (bot_roller_z + bot_click_dz) - dz_off;        // top-of-flat start for the bottom bar
 top_zA = (top_roller_z + top_click_dz) + dz_off;        // bottom-of-flat start for the top bar
 
-module hexnut(af, h) { cylinder(d = (af + tol)/cos(30), h = h, $fn = 6); }
 
 // ---------------- clamp ----------------
 module clamp() {
@@ -130,11 +132,12 @@ module clamp() {
             cylinder(d = m4_insert_hole, h = leg_front_t + 2);                    // heat-set insert, pressed in from the outside
             translate([0, 0, 0.4]) cylinder(d1 = m4_insert_hole + 1.2, d2 = m4_insert_hole, h = 0.6);   // lead-in
         }
-        // switch screw holes along X, nut pockets on the inner face (closed by the block when mounted)
+        // switch screw holes along X, heat-set insert pockets on the inner face (closed by the block when mounted)
         for (zc = [bot_sw_z0 + sw_l/2, top_sw_z0 + sw_l/2], s = [-1, 1])
             translate([bridge_x0 - 0.1, sw_y0 + sw_hole_up, zc + s*sw_hole_sp/2]) rotate([0, 90, 0]) {
                 cylinder(d = sw_screw_d + tol, h = bridge_t + 0.2);
-                translate([0, 0, bridge_t - sw_nut_h - 0.5 + 0.1]) hexnut(sw_nut_af, sw_nut_h + 0.6);
+                translate([0, 0, 0.1 + bridge_t - sw_insert_len - 0.2]) cylinder(d = sw_insert_hole, h = sw_insert_len + 0.3);
+                translate([0, 0, 0.1 + bridge_t - 0.4]) cylinder(d1 = sw_insert_hole, d2 = sw_insert_hole + 0.8, h = 0.5);   // lead-in
             }
     }
     }
