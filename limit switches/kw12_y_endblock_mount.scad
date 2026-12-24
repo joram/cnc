@@ -34,7 +34,10 @@ mid_z       = -66.43;   // waist centre
 
 /* [Fasteners] */
 screw_d = 6.0;  head_d = 10.4;  head_h = 3.5;     // M6
-sw_screw_d = 2.0;  sw_nut_af = 4.0;  sw_nut_h = 3.1;   // M2 x 10; deep pocket recesses the nut
+sw_screw_d = 2.0;      // M2 x 10 through the switch
+sw_insert_hole = 3.0;  // CAD hole for the M2 x 4 brass heat-set insert (measured: 2.7 pilot, 3.2 over the knurls; 2.9 finished);
+                       // +0.1 because these holes print vertical
+sw_insert_len  = 4;    // pressed in from the wall's outer face, flush; an M2 x 10 stops 1.4 mm short of that face
 tol = 0.25;
 
 /* [KW12-3 switch] */
@@ -61,7 +64,6 @@ sw_x1 = wall_in;  sw_x0 = sw_x1 - sw_t;          // switch body x range (inside 
 sw_z0 = mid_z - sw_l/2;  sw_z1 = mid_z + sw_l/2;
 plate_z0 = notch_z1 - 8;  plate_z1 = notch_z2 + 8;
 
-module hexnut(af, h) { cylinder(d = (af + tol)/cos(30), h = h, $fn = 6); }
 
 // design frame: carriage toward +Y (mirrored at the end). d = distance in front of the end face.
 module clip() {
@@ -90,11 +92,12 @@ module clip_body() {
             cylinder(d = screw_d + tol, h = plate_t + 0.2);
             translate([0, 0, plate_t - head_h]) cylinder(d = head_d + tol, h = head_h + 0.2);
         }
-        // switch screws along X through the wall; nut pockets open on the wall's outer face
+        // switch screws along X through the wall; heat-set insert pockets open on the wall's outer face
         for (s = [-1, 1]) translate([wall_in - 0.1, face + sw_front_d - sw_w + sw_hole_up, mid_z + s*sw_hole_sp/2])
             rotate([0, 90, 0]) {
                 cylinder(d = sw_screw_d + tol, h = wall_t + 0.2);
-                translate([0, 0, wall_t - sw_nut_h - 0.5 + 0.1]) hexnut(sw_nut_af, sw_nut_h + 0.6);
+                translate([0, 0, 0.1 + wall_t - sw_insert_len - 0.2]) cylinder(d = sw_insert_hole, h = sw_insert_len + 0.3);
+                translate([0, 0, 0.1 + wall_t - 0.4]) cylinder(d1 = sw_insert_hole, d2 = sw_insert_hole + 0.8, h = 0.5);   // lead-in
             }
     }
 }

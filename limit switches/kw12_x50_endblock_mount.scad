@@ -46,8 +46,9 @@ screw_d  = 5.0;        // long screw through plate into block holes (M5 / #10)
 head_d   = 9.6;        // counterbore for screw head
 head_h   = 11.8;      // deep counterbore: leaves 1.5 mm under the head, so screw length ignores plate_t
 sw_screw_d = 2.0;      // M2 x 10 through the switch (its holes are 2.35)
-sw_nut_af  = 4.0;
-sw_nut_h   = 3.1;      // pocket depth: recesses a 1.6 nut so an M2 x 10 does not poke out
+sw_insert_hole = 3.1; // CAD hole for the M2 x 4 brass heat-set insert (measured: 2.7 pilot, 3.2 over the knurls; 2.9 finished);
+                       // +0.2 because these holes print horizontal
+sw_insert_len  = 4;    // pressed in from the wall's inner face, flush; an M2 x 10 stops 1.4 mm short of that face
 tol        = 0.25;
 
 /* [KW12-3 switch] */
@@ -83,11 +84,9 @@ wall_out = wall_in + wall_t;           // wall outer face x (switch seats here)
 sw_front_y = face_y + plate_t;          // switch button face flush with the plate front
 wall_y0    = face_y - 14.8;             // wall runs back along the block side (locates the clip)
 plate_z0 = hole_z1 - 8;
-plate_z1 = hole_z2 + 6;     // stays below the switch nut pockets
+plate_z1 = hole_z2 + 6;     // stays below the switch insert pockets
 wall_z0  = min(hole_z1, sw_z - sw_l/2) - 3;
 wall_z1  = max(hole_z2, sw_z + sw_l/2) + 3;
-
-module hexnut(af, h) { cylinder(d = (af + tol)/cos(30), h = h, $fn = 6); }
 
 // Bed footprint (plate front, printed face down): the plate with r = corner_r corners plus the wall strip
 // that runs on past it, whose 5 mm width only allows a smaller radius.
@@ -124,10 +123,12 @@ module clip_body() {
             cylinder(d = screw_d + tol, h = plate_t + 0.2);
             translate([0, 0, plate_t - head_h]) cylinder(d = head_d + tol, h = head_h + 0.2);
         }
-        // switch screw holes through wall + nut pockets open on the wall's inner face
+        // switch screw holes through the wall + heat-set insert pockets open on the wall's inner face
+        // (the screw pulls the insert against the 0.8 mm shoulder left at the switch side)
         for (s = [-1, 1]) translate([wall_in - 0.1, sw_front_y - sw_w + sw_hole_up, sw_z + s*sw_hole_sp/2]) rotate([0, 90, 0]) {
             cylinder(d = sw_screw_d + tol, h = wall_t + 0.2);
-            hexnut(sw_nut_af, sw_nut_h + 0.5);
+            cylinder(d = sw_insert_hole, h = 0.1 + sw_insert_len + 0.2);
+            cylinder(d1 = sw_insert_hole + 0.8, d2 = sw_insert_hole, h = 0.5);   // lead-in
         }
     }
 }
