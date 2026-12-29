@@ -17,7 +17,7 @@ BED, GAP = 256.0, 8.0
 # name, rotation (x,y,z)->(x',y',z').  All proper rotations (no mirroring).
 X_FLAT = lambda p: (p[0], p[2], -p[1])      # end-block clips: face plate on the bed, wall/tongue point up (+Y end)
 X_FLAT_NEG = lambda p: (p[0], -p[2], p[1])  # same for the -Y-end clips, whose plate front is at min y
-Z_SIDE = lambda p: (-p[2], p[1], p[0])      # z clamp: min-x (switch-mounting) face on the bed
+Z_FRONT = lambda p: (p[0], -p[2], p[1])     # z switch bracket: front plate on the bed, side wall points up
 Z_LIE   = lambda p: p                       # bottom striker: lying on its low-z face, ramp end up
 Z_LIE_FLIP = lambda p: (p[0], -p[1], -p[2]) # top striker: lying on its high-z face, ramp end up
 Y_PLUS  = lambda p: (p[2], p[1], -p[0])     # Y clips: wall's outer face (x = +33.6) on the bed
@@ -26,8 +26,8 @@ PARTS = [
     # row 1: X-axis end-block clip for the IDLE end (the motor end's holes are taken by the NEMA 23 motor);
     # both lateral sides are printed so you can pick the one with more room
     [("x50_endblock_minusY_plusX", X_FLAT_NEG), ("x50_endblock_minusY_minusX", X_FLAT_NEG)],
-    # row 2: Z slide clamp + the two back-plate strikers
-    [("z_slide_clamp", Z_SIDE), ("z_slide_striker_bottom", Z_LIE), ("z_slide_striker_top", Z_LIE_FLIP)],
+    # row 2: Z switch bracket + the two back-plate strikers
+    [("z_slide_clamp", Z_FRONT), ("z_slide_striker_bottom", Z_LIE), ("z_slide_striker_top", Z_LIE_FLIP)],
     # row 3: Y-axis idle-end clips, one per side (either clip fits either rail; pick the side with room)
     [("y_idle_endblock_plusX", Y_PLUS), ("y_idle_endblock_minusX", Y_MINUS)],
 ]

@@ -1,7 +1,9 @@
 // Z-axis top + bottom limit switches for the Onefinity Journeyman (80 mm spindle slide).
 //
-//   * clamp     C-clamp on the slide's left spindle-clamp block carrying TWO KW12-3 switches
-//               (bottom switch + top switch). Two M4 pressure screws hold it on the plain block.
+//   * clamp     bracket bolted to the four tapped holes on the FRONT face of the spindle clamp, with a side
+//               wall reaching back that carries TWO KW12-3 switches (bottom + top). The spindle clamp's own
+//               side screws are left alone; windows in the front plate give hex-key access to them.
+//   * template  2 mm copy of the front plate: print it first to check the hole pattern
 //   * striker_bottom / striker_top   fixed ramp bars that clamp the back plate's LEFT EDGE STRIP (the 6.3 mm
 //               of plate between its left edge and the slot) -- nothing goes behind the plate. An outer jaw
 //               carries two M6 screws that press the plate edge; a tab in the slot pushes back on the slot's
@@ -19,7 +21,7 @@
 
 use <bed_relief.scad>
 
-part = "all";            // "all" | "clamp" | "striker_bottom" | "striker_top"
+part = "all";            // "all" | "clamp" | "template" | "striker_bottom" | "striker_top"
 show_switch = true;      // preview only
 show_ref    = true;      // preview only: slide + assembly
 slide_dz    = 0;         // preview: raise the slide by this much (hard stops: -5.3 .. +142.1)
@@ -48,15 +50,27 @@ op_out    = 4.4;                // roller centre past the lever face at the clic
 roller_r  = 2.4;
 roller_dz = 9.75;               // roller centre from mid-length, toward the free end
 
-/* [Clamp] */
+/* [Front mounts] */
+// From the slide mesh. CHECK ALL OF THESE ON THE MACHINE (print part = "template"): the real clamp differs
+// from the mesh (it has side screws the mesh lacks).
+front_y  = -42.8;               // front face of the spindle clamp
+face_x0  = 130.8;               // left edge of that face
+hole_x0  = 137.15;              // left hole column
+hole_z0  = 144.25;              // bottom hole row
+hole_dx  = 38.1;  hole_dz = 38.1;
+mnt_d    = 5.2;                 // #10 clearance
+mnt_head_d = 9.2;  mnt_head_h = 5;   // socket-head counterbore
+front_t  = 8;                   // leaves 3 mm under the head: #10-24 x 1/2"
+
+/* [Bracket] */
 bridge_t = 5;   gap = 0.2;
-leg_front_t = 6;  leg_back_t = 4;  leg_len = 9;   // legs run along the block faces, +X (longer hits the slide ring body)
-m4 = 4.0;  m4_nut_af = 7.0;  m4_nut_h = 3.2;
-clamp_z0 = 143;                 // bridge bottom
-bot_sw_z0 = 143;                // bottom switch body: z 143..171  (hinge low, roller at the TOP end)
-top_sw_z0 = 180;                // top switch body:    z 180..208  (hinge high, roller at the BOTTOM end)
-clamp_z1 = top_sw_z0 + sw_l;    // bridge top
-leg_z0 = 145;  leg_z1 = blk_z1 - 1;
+gusset   = 12;
+access_x0 = 103;  access_x1 = 116;   // hex-key window for the spindle clamp screws
+access_z  = [[143, 157], [169, 185]];
+clamp_z0 = 137.9;               // bracket bottom (bottom of the clamp face)
+bot_sw_z0 = 143;                // bottom switch body: z 143..162.8 (hinge low, roller at the TOP end)
+top_sw_z0 = 180;                // top switch body:    z 180..199.8 (hinge high, roller at the BOTTOM end)
+clamp_z1 = top_sw_z0 + sw_l;    // bracket top
 
 /* [Print-bed relief (anti-warp)] */
 corner_r    = 3;       // radius on the vertical corners of the face that sits on the print bed
@@ -101,26 +115,38 @@ top_zA = (top_roller_z + top_click_dz) + dz_off;        // bottom-of-flat start 
 module hexnut(af, h) { cylinder(d = (af + tol)/cos(30), h = h, $fn = 6); }
 
 // ---------------- clamp ----------------
+module front_plate(t) {
+    x1 = face_x0 + 50.8;
+    difference() {
+        translate([bridge_x0, front_y - t, clamp_z0]) cube([x1 - bridge_x0, t, blk_z1 - clamp_z0]);
+        for (x = [hole_x0, hole_x0 + hole_dx], z = [hole_z0, hole_z0 + hole_dz])
+            translate([x, front_y + 0.1, z]) rotate([90, 0, 0]) {
+                cylinder(d = mnt_d, h = t + 0.2);
+                if (t > mnt_head_h) translate([0, 0, t - mnt_head_h + 0.1]) cylinder(d = mnt_head_d, h = mnt_head_h + 0.1);
+            }
+        for (w = access_z) translate([access_x0, front_y - t - 1, w[0]]) cube([access_x1 - access_x0, t + 2, w[1] - w[0]]);
+    }
+}
+
 module clamp() {
-    ytot0 = blk_y0 - gap - leg_front_t;  ytot1 = blk_y1 + gap + leg_back_t;
-    // bed footprint = the bridge's outer face (printed face down); the legs stand up inside it
+    x1 = face_x0 + 50.8;
+    // bed footprint = the front plate's outer face (printed face down), rounded and chamfered
     intersection() {
-    translate([bridge_x0, 0, 0]) rotate([0, 90, 0])
-        bed_prism(-clamp_z1, -clamp_z0, ytot0, ytot1, bridge_t + leg_len + 1, corner_r, bed_chamfer);
+    translate([0, front_y - front_t, 0]) rotate([-90, 0, 0])
+        bed_column(sw_y1 + 3 - front_y + front_t + 1, bed_chamfer)
+            offset(r = corner_r) offset(r = -corner_r)
+                polygon([[bridge_x0, -clamp_z0], [x1, -clamp_z0], [x1, -blk_z1],
+                         [bridge_x1 + gusset, -blk_z1], [bridge_x1 + gusset, -clamp_z1], [bridge_x0, -clamp_z1]]);
     difference() {
         union() {
-            // bridge
-            translate([bridge_x0, ytot0, clamp_z0]) cube([bridge_t, ytot1 - ytot0, clamp_z1 - clamp_z0]);
-            // legs along the block faces
-            translate([bridge_x1 - 0.01, ytot0, leg_z0]) cube([leg_len + 0.01, leg_front_t, leg_z1 - leg_z0]);
-            translate([bridge_x1 - 0.01, blk_y1 + gap, leg_z0]) cube([leg_len + 0.01, leg_back_t, leg_z1 - leg_z0]);
+            front_plate(front_t);
+            // side wall running back to the switches
+            translate([bridge_x0, front_y - 0.01, clamp_z0]) cube([bridge_t, sw_y1 + 3 - front_y, clamp_z1 - clamp_z0]);
+            // corner gusset
+            translate([bridge_x1 - 0.01, front_y - 0.01, clamp_z0]) linear_extrude(blk_z1 - clamp_z0)
+                polygon([[0, 0], [gusset, 0], [0, gusset]]);
         }
-        // M4 pressure screws through the front leg (push the block against the back leg)
-        for (z = [leg_z0 + 11, leg_z1 - 11]) translate([bridge_x1 + leg_len - 6, ytot0 - 1, z]) rotate([-90, 0, 0]) {
-            cylinder(d = m4 + tol, h = leg_front_t + 2);
-            translate([0, 0, 0]) cylinder(d = (m4_nut_af + tol)/cos(30), h = m4_nut_h + 0.6, $fn = 6);   // nut pocket on the outside
-        }
-        // switch screw holes along X, nut pockets on the inner face (closed by the block when mounted)
+        // switch screw holes along X, nut pockets on the inner face
         for (zc = [bot_sw_z0 + sw_l/2, top_sw_z0 + sw_l/2], s = [-1, 1])
             translate([bridge_x0 - 0.1, sw_y0 + sw_hole_up, zc + s*sw_hole_sp/2]) rotate([0, 90, 0]) {
                 cylinder(d = sw_screw_d + tol, h = bridge_t + 0.2);
@@ -193,6 +219,7 @@ module switch_ghost(zc, roller_z) {
 }
 
 if (part == "all" || part == "clamp") clamp();
+if (part == "template") front_plate(2);
 if (part == "all" || part == "striker_bottom") striker(false, bot_zB);
 if (part == "all" || part == "striker_top") striker(true, top_zA);
 if (part == "all" && show_switch) {

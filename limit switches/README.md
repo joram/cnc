@@ -10,12 +10,12 @@ screws and nuts.
 | Axis | Status |
 |---|---|
 | **X** | Designed (end-block clip) — goes on the **idle** X end block only |
-| **Z top + bottom** | Designed (slide clamp with two switches + two edge-clamp strikers) |
+| **Z top + bottom** | Designed (front-mounted bracket with two switches + two edge-clamp strikers) |
 | **Y1, Y2** | Designed (`kw12_y_endblock_mount.scad`): inner clip on each rail's idle end block, one per side (either fits either rail). The X clip does **not** fit Y. |
 
 ## Print plate: `stl/print_plate_bambu_x1.stl`
 One plate (fits a 256 × 256 mm bed; printed on a Bambu H2D), 134 × 202 mm used: the X clip in both lateral variants (pick the side with
-more room; printed with the face plate's front on the bed), the Z slide clamp, the two Z strikers (printed lying on a side face, ramp end up), and the two Y clips (printed on
+more room; printed with the face plate's front on the bed), the Z switch bracket, the two Z strikers (printed lying on a side face, ramp end up), and the two Y clips (printed on
 their outer wall face, plate standing up).
 `stl/print_plate_bambu_x1_rev2_fixed.stl` is the reprint plate after the switch-size fix: the same parts without the two
 strikers (`python3 make_print_plate.py rev2_fixed`).
@@ -35,7 +35,7 @@ Export STLs with `flatpak run org.openscad.OpenSCAD -o stl/<name>.stl -D ... <fi
 |---|---|
 | `kw12_x50_endblock_mount.scad` | X end-block clip (`end_dir` / `side` pick the corner; use `end_dir = -1` on the idle block) |
 | `kw12_y_endblock_mount.scad` | Y idle-end clip (`side` = ±1) |
-| `kw12_z_slide_limits.scad` | Z top + bottom limits: slide clamp carrying two switches + two ramp strikers |
+| `kw12_z_slide_limits.scad` | Z top + bottom limits: spindle-clamp bracket carrying two switches + two ramp strikers |
 | `make_print_plate.py` | builds the combined plate STL from `stl/` |
 | `bed_relief.scad` | rounded-corner + chamfered print-bed footprint used by the three mount files |
 | `render_on_machine.scad` + `renders/` | the parts placed on the full machine model (see below) |
@@ -88,10 +88,12 @@ Measured from `reference/onefinity_y_rail_assembly.stl` (rail frame, mm; the idl
 ## Z top + bottom limits (switches ride on the slide)
 The slide covers the whole bottom cap and rides on the rods, so nothing fixed can sit under it or on a rod.
 Instead the switches ride **on the slide** and fixed ramp bars press them:
-- **Clamp** (`z_slide_clamp`): C-clamp on the slide's plain left spindle-clamp block (x = 101.6, 27.9 × 50.8 mm,
-  no holes). Two M4 pressure screws (nut pockets on the outside of the front leg). It slides on from the left, so
-  no rod or slide disassembly. Carries two switches (bottom: roller at the top end; top: roller at the bottom end),
-  so each roller trails its hinge.
+- **Switch bracket** (`z_slide_clamp`): bolts to the four tapped holes on the **front face of the spindle clamp**
+  with 4 x #10-24 x 1/2" socket-head screws (thread and 38.1 mm square pattern are from the slide mesh). A side
+  wall reaches back to carry both switches (bottom: roller at the top end; top: roller at the bottom end). The
+  spindle clamp's side screws are untouched, with hex-key windows in the front plate.
+  **Print `z_slide_front_template.stl` first:** check the holes, that the windows line up with the side screws,
+  and that the switch wall (x = 96.4 to 101.4, the ear face being at 101.6) clears the clamp's ear.
 - **Strikers** (`z_slide_striker_bottom/top`): ramp bars that **clamp the back plate's left edge strip** (the 6.3 mm of
   plate between its left edge, x = 86.36, and the slot, x = 92.68) — nothing goes behind the plate. An outer jaw
   carries two **M6** screws (nuts captured on the outside) that press the plate edge; a tab in the slot pushes back
@@ -99,7 +101,7 @@ Instead the switches ride **on the slide** and fixed ramp bars press them:
   rides a 45° ramp onto a flat, so there is overtravel and nothing is crushed.
 - Defaults: bottom switch clicks at slide −2.5 mm (hard stop −5.3); top switch clicks at +135 mm (hard stop +142.1).
 - **Needs checking:** the edge jaw needs ~10 mm free to the **left of the plate's left edge** (nothing there in the
-  mesh, but verify on the machine); holding relies on clamp friction, so snug the screws well.
+  mesh, but verify on the machine); holding relies on friction, so snug the screws well.
 
 ## Checks run
 Against `reference/onefinity_full_machine.stl`, using dense surface samples (penetration over 0.05 mm counts), with
